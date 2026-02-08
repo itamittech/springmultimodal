@@ -1,7 +1,7 @@
-package com.example.Week16MultiModalAI.controller;
+package com.example.multimodal.controller;
 
-import com.example.Week16MultiModalAI.service.AudioService;
-import com.example.Week16MultiModalAI.service.VisionService;
+import com.example.multimodal.service.AudioService;
+import com.example.multimodal.service.VisionService;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.core.io.Resource;

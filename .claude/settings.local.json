@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git clone:*)",
+      "Bash(\"src/main/resources/application.properties\" << 'EOF'\nspring.application.name=multimodal\n\n# OpenAI API Configuration\nspring.ai.openai.api-key=${OPENAI_API_KEY}\nspring.ai.openai.chat.options.model=gpt-4o\n\n# File Upload Configuration\nspring.servlet.multipart.max-file-size=10MB\nspring.servlet.multipart.max-request-size=10MB\nEOF)",
+      "Bash(./mvnw.cmd:*)",
+      "Bash(./mvnw spring-boot:run:*)",
+      "WebFetch(domain:www.healthline.com)",
+      "WebFetch(domain:healthymamakris.com)",
+      "WebFetch(domain:www.tarladalal.com)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)",
+      "Bash(taskkill:*)",
+      "Bash(test:*)",
+      "Bash(git remote set-url:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}

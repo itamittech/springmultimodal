@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Recipe Creator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🍳 AI Recipe Creator</h1>
+            <p class="subtitle">Upload a photo of your dish and describe how you made it</p>
+            <a href="baby-food.html" style="color: white; text-decoration: none; opacity: 0.9; margin-top: 1rem; display: inline-block;">
+                👶 Looking for Baby Food Recipes? Click here →
+            </a>
+        </header>
+
+        <!-- Upload Section -->
+        <section id="uploadSection" class="upload-section">
+            <div class="upload-grid">
+                <!-- Image Upload -->
+                <div class="upload-card">
+                    <div class="upload-icon">📸</div>
+                    <h3>1. Upload Dish Photo</h3>
+                    <div id="imageDropZone" class="drop-zone">
+                        <input type="file" id="imageInput" accept="image/*" hidden>
+                        <p>Drag & drop or <span class="link">browse</span></p>
+                    </div>
+                    <div id="imagePreview" class="preview" style="display: none;">
+                        <img id="imagePreviewImg" alt="Dish preview">
+                        <button class="remove-btn" onclick="removeImage()">✕</button>
+                    </div>
+                </div>
+
+                <!-- Audio Recording -->
+                <div class="upload-card">
+                    <div class="upload-icon">🎤</div>
+                    <h3>2. Describe Your Recipe</h3>
+                    <div class="audio-controls">
+                        <button id="recordBtn" class="record-btn">
+                            <span class="record-icon">⏺</span>
+                            Start Recording
+                        </button>
+                        <div id="recordingStatus" class="recording-status" style="display: none;">
+                            <div class="pulse"></div>
+                            <span id="recordingTime">0:00</span>
+                        </div>
+                    </div>
+                    <p class="hint">Or upload an audio file:</p>
+                    <input type="file" id="audioInput" accept="audio/*" class="file-input">
+                    <div id="audioPreview" class="preview" style="display: none;">
+                        <audio id="audioPlayer" controls></audio>
+                        <button class="remove-btn" onclick="removeAudio()">✕</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Generate Button -->
+            <button id="generateBtn" class="generate-btn" disabled>
+                Generate Recipe ✨
+            </button>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="loading-state" style="display: none;">
+                <div class="spinner"></div>
+                <p>Creating your recipe...</p>
+            </div>
+        </section>
+
+        <!-- Recipe Display Section -->
+        <section id="recipeSection" class="recipe-section" style="display: none;">
+            <div class="recipe-card">
+                <button class="back-btn" onclick="resetForm()">← Create Another Recipe</button>
+
+                <div class="recipe-header">
+                    <h2 id="recipeTitle"></h2>
+                    <p id="recipeDescription" class="recipe-description"></p>
+                </div>
+
+                <div class="recipe-meta">
+                    <div class="meta-item">
+                        <span class="meta-icon">⏱️</span>
+                        <div>
+                            <strong>Prep Time</strong>
+                            <p id="prepTime"></p>
+                        </div>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">🔥</span>
+                        <div>
+                            <strong>Cook Time</strong>
+                            <p id="cookTime"></p>
+                        </div>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">🍽️</span>
+                        <div>
+                            <strong>Servings</strong>
+                            <p id="servings"></p>
+                        </div>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">🌍</span>
+                        <div>
+                            <strong>Cuisine</strong>
+                            <p id="cuisineType"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recipe-content">
+                    <div class="ingredients-section">
+                        <h3>Ingredients</h3>
+                        <ul id="ingredientsList"></ul>
+                    </div>
+
+                    <div class="instructions-section">
+                        <h3>Instructions</h3>
+                        <ol id="instructionsList"></ol>
+                    </div>
+
+                    <div id="tipsSection" class="tips-section" style="display: none;">
+                        <h3>Chef's Tips 👨‍🍳</h3>
+                        <ul id="tipsList"></ul>
+                    </div>
+                </div>
+
+                <div class="recipe-actions">
+                    <button class="action-btn" onclick="copyRecipe()">📋 Copy Recipe</button>
+                    <button class="action-btn" onclick="downloadRecipe()">⬇️ Download</button>
+                    <button class="action-btn" onclick="shareRecipe()">🔗 Share</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

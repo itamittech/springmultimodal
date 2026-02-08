@@ -1,4 +1,4 @@
-package com.example.Week16MultiModalAI.exception;
+package com.example.multimodal.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

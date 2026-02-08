@@ -1,13 +1,13 @@
-package com.example.Week16MultiModalAI;
+package com.example.multimodal;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class Week16MultiModalAiApplication {
+public class MultimodalApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(Week16MultiModalAiApplication.class, args);
+		SpringApplication.run(MultimodalApplication.class, args);
 	}
 
 }

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baby Food Recipe Generator</title>
+    <link rel="stylesheet" href="baby-food-styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>👶 Baby Food Recipe Generator</h1>
+            <p class="subtitle">Show us your ingredients and tell us about your baby - we'll create a safe, nutritious recipe!</p>
+            <a href="index.html" class="back-link">← Back to Recipe Creator</a>
+        </header>
+
+        <!-- Upload Section -->
+        <section id="uploadSection" class="upload-section">
+            <div class="upload-grid">
+                <!-- Ingredient Image Upload -->
+                <div class="upload-card">
+                    <div class="upload-icon">🥕</div>
+                    <h3>1. Photo of Ingredients</h3>
+                    <p class="hint-text">Sweet potato, dal, avocado, cerelac, etc.</p>
+                    <div id="imageDropZone" class="drop-zone">
+                        <input type="file" id="imageInput" accept="image/*" hidden>
+                        <p>Drag & drop or <span class="link">browse</span></p>
+                    </div>
+                    <div id="imagePreview" class="preview" style="display: none;">
+                        <img id="imagePreviewImg" alt="Ingredients preview">
+                        <button class="remove-btn" onclick="removeImage()">✕</button>
+                    </div>
+                </div>
+
+                <!-- Audio Instructions -->
+                <div class="upload-card">
+                    <div class="upload-icon">🎤</div>
+                    <h3>2. Tell Us About Your Baby</h3>
+                    <p class="hint-text">Age, allergies, preferences, foods already tried</p>
+                    <div class="audio-controls">
+                        <button id="recordBtn" class="record-btn">
+                            <span class="record-icon">⏺</span>
+                            Start Recording
+                        </button>
+                        <div id="recordingStatus" class="recording-status" style="display: none;">
+                            <div class="pulse"></div>
+                            <span id="recordingTime">0:00</span>
+                        </div>
+                    </div>
+                    <p class="example-text">
+                        <strong>Example:</strong> "My baby is 8 months old. We've tried sweet potato and rice. No allergies so far. She doesn't like bitter flavors."
+                    </p>
+                    <p class="hint">Or upload an audio file:</p>
+                    <input type="file" id="audioInput" accept="audio/*" class="file-input">
+                    <div id="audioPreview" class="preview" style="display: none;">
+                        <audio id="audioPlayer" controls></audio>
+                        <button class="remove-btn" onclick="removeAudio()">✕</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Safety Notice -->
+            <div class="safety-notice">
+                <div class="safety-icon">⚠️</div>
+                <div class="safety-content">
+                    <strong>Safety First:</strong> Our AI provides guidance based on pediatric nutrition standards, but always consult your pediatrician before introducing new foods, especially allergens.
+                </div>
+            </div>
+
+            <!-- Generate Button -->
+            <button id="generateBtn" class="generate-btn" disabled>
+                Generate Safe Recipe ✨
+            </button>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="loading-state" style="display: none;">
+                <div class="spinner"></div>
+                <p>Analyzing ingredients and creating age-appropriate recipe...</p>
+            </div>
+        </section>
+
+        <!-- Recipe Display Section -->
+        <section id="recipeSection" class="recipe-section" style="display: none;">
+            <div class="recipe-card">
+                <button class="back-btn" onclick="resetForm()">← Create Another Recipe</button>
+
+                <div class="recipe-header">
+                    <h2 id="recipeTitle"></h2>
+                    <p id="recipeDescription" class="recipe-description"></p>
+                </div>
+
+                <!-- Baby-Specific Info -->
+                <div class="baby-info">
+                    <div class="info-badge age-badge">
+                        <span class="badge-icon">👶</span>
+                        <div>
+                            <strong>Age Range</strong>
+                            <p id="ageRange"></p>
+                        </div>
+                    </div>
+                    <div class="info-badge">
+                        <span class="badge-icon">🍼</span>
+                        <div>
+                            <strong>Development Stage</strong>
+                            <p id="developmentalStage"></p>
+                        </div>
+                    </div>
+                    <div class="info-badge">
+                        <span class="badge-icon">🥄</span>
+                        <div>
+                            <strong>Texture</strong>
+                            <p id="texture"></p>
+                        </div>
+                    </div>
+                    <div class="info-badge">
+                        <span class="badge-icon">📏</span>
+                        <div>
+                            <strong>Portion Size</strong>
+                            <p id="portionSize"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Allergen Warning (if applicable) -->
+                <div id="allergenSection" class="allergen-section" style="display: none;">
+                    <h3>⚠️ Allergen Information</h3>
+                    <div id="allergenContent">
+                        <p><strong>Contains:</strong> <span id="allergenList"></span></p>
+                        <p id="allergenGuidance"></p>
+                    </div>
+                </div>
+
+                <!-- Safety Warnings (if applicable) -->
+                <div id="safetySection" class="safety-section" style="display: none;">
+                    <h3>🛡️ Safety Warnings</h3>
+                    <ul id="safetyWarnings"></ul>
+                </div>
+
+                <!-- Recipe Meta -->
+                <div class="recipe-meta">
+                    <div class="meta-item">
+                        <span class="meta-icon">⏱️</span>
+                        <div>
+                            <strong>Prep Time</strong>
+                            <p id="prepTime"></p>
+                        </div>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">🔥</span>
+                        <div>
+                            <strong>Cook Time</strong>
+                            <p id="cookTime"></p>
+                        </div>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">🍽️</span>
+                        <div>
+                            <strong>Servings</strong>
+                            <p id="servings"></p>
+                        </div>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-icon">😋</span>
+                        <div>
+                            <strong>Flavor</strong>
+                            <p id="flavorProfile"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nutrition Info -->
+                <div class="nutrition-section">
+                    <h3>💪 Nutritional Benefits</h3>
+                    <div class="nutrients-grid">
+                        <div class="nutrient-item">
+                            <strong>Key Nutrients:</strong>
+                            <div id="keyNutrients"></div>
+                        </div>
+                        <div class="nutrient-item">
+                            <strong>Developmental Benefits:</strong>
+                            <p id="nutritionalBenefits"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recipe Content -->
+                <div class="recipe-content">
+                    <div class="ingredients-section">
+                        <h3>Ingredients</h3>
+                        <ul id="ingredientsList"></ul>
+                    </div>
+
+                    <div class="instructions-section">
+                        <h3>Instructions</h3>
+                        <ol id="instructionsList"></ol>
+                    </div>
+                </div>
+
+                <!-- Storage Info -->
+                <div class="storage-section">
+                    <h3>🧊 Storage & Shelf Life</h3>
+                    <p id="storageInstructions"></p>
+                    <p><strong>Shelf Life:</strong> <span id="shelfLife"></span></p>
+                </div>
+
+                <!-- Parent Tips -->
+                <div id="tipsSection" class="tips-section">
+                    <h3>💡 Parent Tips</h3>
+                    <ul id="tipsList"></ul>
+                </div>
+
+                <div class="recipe-actions">
+                    <button class="action-btn" onclick="copyRecipe()">📋 Copy Recipe</button>
+                    <button class="action-btn" onclick="downloadRecipe()">⬇️ Download</button>
+                    <button class="action-btn" onclick="shareRecipe()">🔗 Share</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="baby-food-app.js"></script>
+</body>
+</html>

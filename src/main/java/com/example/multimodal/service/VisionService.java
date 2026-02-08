@@ -1,4 +1,4 @@
-package com.example.Week16MultiModalAI.service;
+package com.example.multimodal.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.core.io.Resource;

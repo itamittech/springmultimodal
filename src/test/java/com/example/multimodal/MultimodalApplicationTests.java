@@ -1,10 +1,10 @@
-package com.example.Week16MultiModalAI;
+package com.example.multimodal;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class Week16MultiModalAiApplicationTests {
+class MultimodalApplicationTests {
 
 	@Test
 	void contextLoads() {
