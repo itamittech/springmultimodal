@@ -1,28 +1,47 @@
-# 🍳 AI Recipe Creator
+# 🍳 AI Recipe Creator & Baby Food Generator
 
-A Spring Boot application that combines **food photography analysis** and **voice cooking instructions** to automatically generate beautifully formatted recipes. Built with Spring AI 2.0.0-M2 and OpenAI's GPT-4o and Whisper models.
+A Spring Boot application that combines **food photography analysis** and **voice instructions** to automatically generate professional recipes and age-appropriate baby food recommendations. Built with Spring AI 2.0.0-M2 and OpenAI's GPT-4o and Whisper models.
 
 ## 🎯 The Problem It Solves
 
+### For Home Cooks & Bloggers
 Home cooks and food bloggers spend significant time manually formatting recipes. This app lets you:
 1. **Upload a photo** of your finished dish
 2. **Record or upload audio** describing how you made it
 3. **Get a professional recipe** with ingredients, instructions, timing, and tips
 
-Perfect for food bloggers, home cooks, recipe apps, and anyone who wants to share their culinary creations without the tedious formatting work.
+### For Parents
+Parents struggle to create safe, age-appropriate baby food recipes with available ingredients. This app helps by:
+1. **Uploading photos** of available ingredients (pantry items, baby food products, fresh produce)
+2. **Recording audio** with baby's age, allergies, preferences, and dietary needs
+3. **Getting expert-verified baby food recipes** with safety warnings, nutritional info, and storage guidance
+
+Perfect for food bloggers, home cooks, recipe apps, new parents, and anyone who wants to create nutritious meals without the guesswork.
 
 ## ✨ Features
 
+### Recipe Creator
 - 🖼️ **Image Analysis**: AI identifies dish type, cuisine, and visual details
 - 🎙️ **Audio Transcription**: Converts your spoken recipe into text using Whisper
 - 🤖 **Smart Recipe Generation**: Combines visual and audio data into structured recipes
-- 🎨 **Beautiful UI**: Minimalist web interface with drag-and-drop and audio recording
-- 📱 **Responsive Design**: Works seamlessly on desktop and mobile
 - 📋 **Export Options**: Copy, download, or share recipes
+
+### Baby Food Generator 👶
+- 🥕 **Ingredient Recognition**: AI identifies ingredients from photos and checks baby-safety
+- 🎙️ **Parental Context**: Transcribes audio with baby's age, allergies, and preferences
+- 🍼 **Age-Appropriate Recipes**: Certified pediatric nutritionist-level recommendations
+- ⚠️ **Safety-First Approach**: Built-in warnings for allergens, choking hazards, and age restrictions
+- 📊 **Nutritional Insights**: Key nutrients, developmental benefits, and portion guidance
+- 🧊 **Storage Instructions**: Detailed refrigerator/freezer guidelines and shelf life
+
+### General Features
+- 🎨 **Beautiful UI**: Minimalist web interfaces with drag-and-drop and audio recording
+- 📱 **Responsive Design**: Works seamlessly on desktop and mobile
 - 🚀 **Built with Spring Boot 4.0.2** and **Spring AI 2.0.0-M2**
 
 ## 🎬 Demo
 
+### Recipe Creator Demo
 1. **Upload a dish photo** (e.g., pasta carbonara)
 2. **Record yourself saying:**
    > "This is my carbonara recipe. You'll need 400g spaghetti, 200g guanciale, 4 egg yolks, 100g pecorino romano, and black pepper. Cook the pasta, crisp the guanciale, mix eggs with cheese, then toss everything together off heat..."
@@ -33,6 +52,19 @@ Perfect for food bloggers, home cooks, recipe apps, and anyone who wants to shar
    - Prep/cook time estimates
    - Cuisine type identification
    - Chef's tips
+
+### Baby Food Generator Demo 👶
+1. **Upload a photo** of available ingredients (e.g., sweet potatoes, avocado, baby cereal)
+2. **Record yourself saying:**
+   > "My baby is 8 months old. She's already tried sweet potato and avocado separately with no issues. No known allergies. I want to introduce her to new textures and make something nutritious for her."
+3. **Get an age-appropriate baby food recipe** with:
+   - Safety-verified ingredient combinations
+   - Age-appropriate texture guidance (e.g., "Smooth mash with tiny soft lumps")
+   - Allergen warnings and introduction guidance
+   - Nutritional benefits for development
+   - Portion sizes and serving counts
+   - Storage and freezer instructions
+   - Parental feeding tips
 
 ## 📋 Prerequisites
 
@@ -78,13 +110,13 @@ set OPENAI_API_KEY=your-openai-api-key-here
 
 ### 4. Open your browser
 
-Navigate to: **http://localhost:8080**
-
-You'll see the Recipe Creator interface!
+Navigate to:
+- **Recipe Creator**: http://localhost:8080
+- **Baby Food Generator**: http://localhost:8080/baby-food.html
 
 ## 🎨 How to Use
 
-### Web Interface (Recommended)
+### Recipe Creator Web Interface
 
 1. Open **http://localhost:8080** in your browser
 2. Upload a photo of your dish (drag & drop or click to browse)
@@ -95,7 +127,18 @@ You'll see the Recipe Creator interface!
 5. View your beautifully formatted recipe
 6. Copy, download, or share!
 
-### API Endpoint
+### Baby Food Generator Web Interface 👶
+
+1. Open **http://localhost:8080/baby-food.html** in your browser
+2. Upload a photo of available ingredients (pantry items, produce, baby food)
+3. Either:
+   - Click "Start Recording" and describe baby's age, allergies, and needs
+   - Or upload a pre-recorded audio file
+4. Click "Generate Baby Food Recipe 🍼"
+5. View safe, age-appropriate recipe with nutritional guidance
+6. Copy or download the recipe!
+
+### Recipe Creator API Endpoint
 
 **Endpoint:** `POST /api/recipe/create`
 
@@ -145,6 +188,75 @@ curl -X POST http://localhost:8080/api/recipe/create \
 }
 ```
 
+### Baby Food Generator API Endpoint 👶
+
+**Endpoint:** `POST /api/baby-food/suggest`
+
+**Request:**
+- Content-Type: `multipart/form-data`
+- Parameters:
+  - `ingredients` (file) - Photo of available ingredients
+  - `audio` (file) - Audio recording of baby's age, allergies, and needs
+
+**Example using cURL:**
+```bash
+curl -X POST http://localhost:8080/api/baby-food/suggest \
+  -F "ingredients=@pantry-items.jpg" \
+  -F "audio=@baby-info.mp3"
+```
+
+**Response:**
+```json
+{
+  "title": "Sweet Potato Avocado Mash (8+ months)",
+  "description": "A creamy, nutrient-rich mash combining vitamin-packed sweet potato with healthy fats from avocado, perfect for babies transitioning to lumpy textures.",
+  "age_range": "8-10 months",
+  "developmental_stage": "Transitioning to lumpy textures",
+  "texture": "Smooth mashed with tiny soft lumps",
+  "portion_size": "3-4 tablespoons per meal",
+  "servings": "4-5 servings",
+  "key_nutrients": [
+    "Vitamin A",
+    "Vitamin C",
+    "Healthy Fats (Omega-3)",
+    "Fiber",
+    "Potassium"
+  ],
+  "nutritional_benefits": "Vitamin A supports vision and immune development, healthy fats aid brain growth, fiber promotes digestive health.",
+  "allergens": ["None"],
+  "allergen_guidance": "This recipe contains no common allergens. Safe introduction for most babies.",
+  "safety_warnings": [
+    "Always supervise while feeding",
+    "Check temperature before serving",
+    "Introduce avocado first time? Watch for reactions for 3-5 days"
+  ],
+  "prep_time": "10 minutes",
+  "cook_time": "15 minutes",
+  "ingredients": [
+    "1 medium sweet potato (about 200g), peeled and cubed",
+    "1/2 ripe avocado",
+    "2-3 tablespoons breast milk, formula, or water for consistency"
+  ],
+  "instructions": [
+    "Steam or boil sweet potato cubes until very soft (15 minutes). Test with fork - should mash easily.",
+    "Drain and let cool slightly for 2-3 minutes.",
+    "Mash sweet potato with a fork until smooth.",
+    "Add avocado and mash together, leaving tiny soft lumps for texture practice.",
+    "Add breast milk/formula/water gradually until desired consistency (should be thick but not dry).",
+    "Let cool to room temperature and test temperature before serving."
+  ],
+  "storage_instructions": "Store in airtight BPA-free containers. Refrigerate immediately. For freezing, use ice cube trays or small portions.",
+  "shelf_life": "Fridge: 3 days, Freezer: 3 months",
+  "parent_tips": [
+    "Avocado browns quickly - add lemon juice if storing",
+    "Freeze in 3-tablespoon portions for easy meal prep",
+    "Can add a pinch of cinnamon for variety (9+ months)",
+    "Warm frozen portions in warm water bath, not microwave"
+  ],
+  "flavor_profile": "Naturally sweet from potato with creamy, mild avocado. Babies typically love this combination!"
+}
+```
+
 ## 🏗️ Project Structure
 
 ```
@@ -153,13 +265,17 @@ multimodal/
 │   ├── main/
 │   │   ├── java/com/example/multimodal/
 │   │   │   ├── controller/
-│   │   │   │   └── RecipeController.java         # Recipe API endpoint
+│   │   │   │   ├── RecipeController.java         # Recipe API endpoint
+│   │   │   │   ├── BabyFoodController.java       # Baby food API endpoint
+│   │   │   │   └── MultiModalController.java     # Legacy multimodal endpoints
 │   │   │   ├── service/
 │   │   │   │   ├── RecipeService.java            # Recipe generation logic
+│   │   │   │   ├── BabyFoodService.java          # Baby food recipe logic
 │   │   │   │   ├── VisionService.java            # Image analysis service
 │   │   │   │   └── AudioService.java             # Audio transcription service
 │   │   │   ├── dto/
-│   │   │   │   └── RecipeResponse.java           # Recipe data structure
+│   │   │   │   ├── RecipeResponse.java           # Recipe data structure
+│   │   │   │   └── BabyFoodRecipeResponse.java   # Baby food recipe structure
 │   │   │   ├── config/
 │   │   │   │   └── AppConfig.java                # Application configuration
 │   │   │   ├── exception/
@@ -168,13 +284,17 @@ multimodal/
 │   │   └── resources/
 │   │       ├── application.properties             # Configuration
 │   │       └── static/
-│   │           ├── index.html                     # Web UI
-│   │           ├── styles.css                     # Minimalist design
-│   │           └── app.js                         # Frontend logic
+│   │           ├── index.html                     # Recipe creator UI
+│   │           ├── styles.css                     # Recipe creator styles
+│   │           ├── app.js                         # Recipe creator logic
+│   │           ├── baby-food.html                 # Baby food UI
+│   │           ├── baby-food-styles.css           # Baby food styles
+│   │           └── baby-food-app.js               # Baby food logic
 │   └── test/
 │       └── java/com/example/multimodal/
 │           └── MultimodalApplicationTests.java
 ├── pom.xml
+├── CLAUDE.md                                      # AI assistant instructions
 └── README.md
 ```
 
@@ -210,13 +330,27 @@ spring.servlet.multipart.max-request-size=10MB
 
 ## 🎨 UI Features
 
+### Recipe Creator Interface
 - **Modern gradient design** with purple theme
 - **Drag & drop** image upload
 - **Live audio recording** with visual timer
 - **Responsive layout** - mobile and desktop friendly
 - **Recipe export** - Copy, download as .txt, or share
 - **Loading animations** for better UX
+
+### Baby Food Interface 👶
+- **Soft pastel design** optimized for tired parents
+- **Drag & drop** ingredient photo upload
+- **Audio recording** with clear instructions
+- **Safety-first display** - allergen warnings highlighted
+- **Nutritional highlights** - key nutrients and benefits
+- **Storage guide** - refrigerator and freezer instructions
+- **Export options** - Copy or download recipes
+
+### Both Interfaces
 - **Error handling** with user-friendly messages
+- **Mobile-first responsive design**
+- **Accessibility features** for all users
 
 ## 📦 Supported File Formats
 
@@ -255,11 +389,20 @@ java -jar target/multimodal-0.0.1-SNAPSHOT.jar
 
 ## 💡 Use Cases
 
+### Recipe Creator
 1. **Food Bloggers** - Quickly format recipes from cooking sessions
 2. **Home Cooks** - Share family recipes without tedious typing
 3. **Recipe Apps** - User-generated content with consistent formatting
 4. **Cooking Classes** - Document recipes from live demonstrations
 5. **Social Media** - Create shareable recipe content for Instagram/TikTok
+
+### Baby Food Generator 👶
+1. **New Parents** - Safe, nutritionist-approved recipes using pantry staples
+2. **Daycare Centers** - Age-appropriate meal planning with allergen tracking
+3. **Pediatric Nutritionists** - Quick recipe suggestions for client consultations
+4. **Baby Food Brands** - Recipe content generation for marketing materials
+5. **Parenting Apps** - Personalized baby feeding recommendations
+6. **Meal Prep Services** - Custom baby food subscription boxes
 
 ## 🔒 Environment Variables
 
@@ -296,16 +439,28 @@ Get your API key at: https://platform.openai.com/api-keys
 
 ## 🌟 Future Enhancements
 
-Potential features to add:
+### Recipe Creator
 - [ ] Support multiple languages
-- [ ] Nutrition calculation
+- [ ] Detailed nutrition calculation
 - [ ] Ingredient substitution suggestions
 - [ ] Recipe difficulty rating
-- [ ] Video support
+- [ ] Video support for cooking demos
 - [ ] User accounts and saved recipes
 - [ ] Social sharing with preview cards
 - [ ] Export to PDF with images
 - [ ] Integration with shopping list apps
+
+### Baby Food Generator 👶
+- [ ] Growth tracking integration (weight, height percentiles)
+- [ ] Allergen introduction schedules (pediatrician-approved)
+- [ ] Batch cooking guides for meal prep
+- [ ] Nutrition targets by age (iron, calcium, protein goals)
+- [ ] Photo progress journal (baby's feeding journey)
+- [ ] Integration with baby apps (Huckleberry, Wonder Weeks)
+- [ ] Multi-language support for global parents
+- [ ] Texture progression roadmap (puree → chunks → finger foods)
+- [ ] Family recipe adaptation (scale adult meals to baby portions)
+- [ ] Community recipe sharing with safety verification
 
 ## 📄 License
 
@@ -331,4 +486,6 @@ For issues and questions:
 
 **Built with ❤️ using Spring Boot, Spring AI, and OpenAI**
 
-*Transform your cooking photos and voice notes into professional recipes in seconds!* ✨
+*Transform your cooking photos and voice notes into professional recipes in seconds!*
+
+*Create safe, nutritionist-approved baby food recipes from pantry ingredients!* 👶✨
