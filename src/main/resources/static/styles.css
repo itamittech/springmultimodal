@@ -6,12 +6,17 @@
 
 :root {
     /* BabySafe AI Brand Colors - Soft, Safe, Baby-Friendly */
-    --primary: #6C9BD1;          /* Soft baby blue - trust & safety */
+    --primary: #6C9BD1;
+    /* Soft baby blue - trust & safety */
     --primary-dark: #5A87BD;
-    --secondary: #7FD5C4;        /* Gentle mint - fresh & calm */
-    --accent: #FFB84D;           /* Warm gold - nutrition & care */
-    --safety-red: #FF6B6B;       /* Soft coral red - alerts */
-    --success: #51CF66;          /* Fresh green - safe */
+    --secondary: #7FD5C4;
+    /* Gentle mint - fresh & calm */
+    --accent: #FFB84D;
+    /* Warm gold - nutrition & care */
+    --safety-red: #FF6B6B;
+    /* Soft coral red - alerts */
+    --success: #51CF66;
+    /* Fresh green - safe */
     --dark: #2C3E50;
     --light: #F8FAFC;
     --gray: #8B9BA8;
@@ -177,6 +182,16 @@ body {
 .feature-card.general:hover {
     border-color: var(--accent);
     background: linear-gradient(135deg, #FFF9F0 0%, #FFF3E0 100%);
+}
+
+.feature-card.explorer {
+    border-top: 5px solid #9B59B6;
+    /* Magical Purple */
+}
+
+.feature-card.explorer:hover {
+    border-color: #9B59B6;
+    background: linear-gradient(135deg, #F5EEF8 0%, #E8DAEF 100%);
 }
 
 .feature-card .feature-icon {
@@ -443,8 +458,15 @@ body {
 }
 
 @keyframes pulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.05); }
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
 }
 
 .recording-status {
@@ -466,8 +488,15 @@ body {
 }
 
 @keyframes pulse-dot {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.3;
+    }
 }
 
 .hint {
@@ -526,7 +555,9 @@ body {
 }
 
 @keyframes spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* Recipe Section */
@@ -731,6 +762,7 @@ body {
 
 /* Responsive */
 @media (max-width: 768px) {
+
     .header h1,
     .hero-header h1 {
         font-size: 2rem;

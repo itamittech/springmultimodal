@@ -242,7 +242,22 @@ You'll see links to:
 
 - 🛡️ **Baby Safety Tools** - Portion Analyzer, Choking Check, Safety Coach
 - 👶 **Baby Food Recipe Generator**
+- 🥦 **Food Explorer Stories** - Turn food into magical stories + videos!
 - 🍳 **Recipe Creator** (general recipes)
+
+### 5. (Optional) Run the Video Generator (Remotion)
+
+To see the animated stories, you need to run the Remotion preview in a separate terminal:
+
+**Prerequisite:** Node.js installed.
+
+```bash
+cd remotion
+npm install
+npm start
+```
+
+This will open a browser window with the video player. When you generate a story in the main app, this video will automatically update!
 
 ---
 

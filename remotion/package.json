@@ -1,0 +1,25 @@
+{
+  "name": "food-explorer-video",
+  "version": "1.0.0",
+  "description": "Video generator for Food Explorer stories",
+  "scripts": {
+    "start": "remotion preview src/index.tsx",
+    "build": "remotion render src/index.tsx FoodExplorerStory out/story.mp4",
+    "upgrade": "remotion upgrade",
+    "test": "eslint src --ext ts,tsx,js,jsx"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "remotion": "4.0.0",
+    "@remotion/cli": "4.0.0",
+    "@remotion/shapes": "4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.0.26",
+    "@types/web": "^0.0.86",
+    "eslint": "^8.0.0",
+    "prettier": "^2.0.0",
+    "typescript": "^4.9.0"
+  }
+}

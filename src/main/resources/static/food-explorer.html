@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BabySafe AI - Food Explorer Story Writer</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;600&family=Nunito:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="food-explorer-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="main-container">
+        <header class="hero-header">
+            <div class="logo-container">
+                <span class="emoji-logo">🥦✨</span>
+                <h1>The Food Explorer</h1>
+            </div>
+            <p class="subtitle">Turn your dinner into a magical adventure!</p>
+            <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Home</a>
+        </header>
+
+        <div class="content-wrapper">
+            <!-- Input Section -->
+            <section class="card input-card">
+                <h2><i class="fas fa-wand-magic-sparkles"></i> Create Your Story</h2>
+                <form id="storyForm">
+                    <div class="form-group">
+                        <label for="foodImage">1. Snap a photo of the food</label>
+                        <div class="file-upload-wrapper">
+                            <input type="file" id="foodImage" name="image" accept="image/*" required>
+                            <div class="upload-placeholder">
+                                <i class="fas fa-camera"></i>
+                                <span>Click to upload photo</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="childName">2. Who is the brave explorer?</label>
+                        <input type="text" id="childName" name="childName" placeholder="e.g. Liam, Maya, The Captain"
+                            required>
+                    </div>
+
+                    <button type="submit" class="btn-generate" id="generateBtn">
+                        <span>Write My Story!</span>
+                        <i class="fas fa-rocket"></i>
+                    </button>
+                </form>
+                <div id="loading" class="hidden">
+                    <div class="spinner"></div>
+                    <p>Asking the nutrition wizards...</p>
+                </div>
+            </section>
+
+            <!-- Result Section -->
+            <section id="resultCard" class="card result-card hidden">
+                <div class="result-header">
+                    <div class="hero-badge">✨ Magic Verified ✨</div>
+                    <h2 id="storyTitle">The Legend of...</h2>
+                </div>
+
+                <!-- Character & Story Container -->
+                <div class="story-container">
+                    <div class="character-box">
+                        <div class="character-avatar">🐰</div>
+                        <p class="character-name">Chef Hop</p>
+                    </div>
+
+                    <div class="speech-bubble">
+                        <p id="storyText" class="story-text"></p>
+
+                        <!-- Audio Player -->
+                        <div class="audio-player-box">
+                            <p class="audio-label"><i class="fas fa-volume-up"></i> Listen to the Story:</p>
+                            <audio id="storyAudio" controls class="audio-control"></audio>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fun-fact-box">
+                    <h3><i class="fas fa-lightbulb"></i> Chef Hop's Fun Fact:</h3>
+                    <p id="funFactText"></p>
+                </div>
+
+                <div class="video-preview-note">
+                    <div class="video-icon-pulse"><i class="fas fa-video"></i></div>
+                    <p><strong>Your Magic Video is Ready!</strong><br>Check the Remotion window to watch it.</p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="food-explorer-app.js"></script>
+</body>
+
+</html>
