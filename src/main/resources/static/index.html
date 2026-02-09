@@ -12,9 +12,14 @@
         <header class="header">
             <h1>🍳 AI Recipe Creator</h1>
             <p class="subtitle">Upload a photo of your dish and describe how you made it</p>
-            <a href="baby-food.html" style="color: white; text-decoration: none; opacity: 0.9; margin-top: 1rem; display: inline-block;">
-                👶 Looking for Baby Food Recipes? Click here →
-            </a>
+            <div style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem; align-items: center;">
+                <a href="baby-food.html" style="color: white; text-decoration: none; opacity: 0.9;">
+                    👶 Looking for Baby Food Recipes? Click here →
+                </a>
+                <a href="baby-safety.html" style="color: white; text-decoration: none; opacity: 0.9;">
+                    🛡️ Baby Safety Tools (Portion Analyzer, Choking Check, Safety Coach) →
+                </a>
+            </div>
         </header>
 
         <!-- Upload Section -->
@@ -23,14 +28,15 @@
                 <!-- Image Upload -->
                 <div class="upload-card">
                     <div class="upload-icon">📸</div>
-                    <h3>1. Upload Dish Photo</h3>
+                    <h3>1. Upload Dish Photo(s)</h3>
+                    <p class="hint-text">Upload multiple angles or stages of your dish</p>
                     <div id="imageDropZone" class="drop-zone">
-                        <input type="file" id="imageInput" accept="image/*" hidden>
-                        <p>Drag & drop or <span class="link">browse</span></p>
+                        <input type="file" id="imageInput" accept="image/*" multiple hidden>
+                        <p>Drag & drop or <span class="link">browse</span> (multiple images supported)</p>
                     </div>
                     <div id="imagePreview" class="preview" style="display: none;">
-                        <img id="imagePreviewImg" alt="Dish preview">
-                        <button class="remove-btn" onclick="removeImage()">✕</button>
+                        <div id="imagePreviewContainer" class="image-preview-grid"></div>
+                        <button class="remove-btn" onclick="removeAllImages()">✕ Remove All</button>
                     </div>
                 </div>
 

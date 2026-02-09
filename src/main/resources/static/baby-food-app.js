@@ -1,13 +1,14 @@
 // State management
 let state = {
-    imageFile: null,
+    imageFiles: [],
     audioFile: null,
     isRecording: false,
     mediaRecorder: null,
     audioChunks: [],
     recordingStartTime: null,
     recordingTimer: null,
-    currentRecipe: null
+    currentRecipe: null,
+    recipeSuggestions: []
 };
 
 // DOM elements
@@ -15,7 +16,7 @@ const elements = {
     imageInput: document.getElementById('imageInput'),
     imageDropZone: document.getElementById('imageDropZone'),
     imagePreview: document.getElementById('imagePreview'),
-    imagePreviewImg: document.getElementById('imagePreviewImg'),
+    imagePreviewContainer: document.getElementById('imagePreviewContainer'),
 
     audioInput: document.getElementById('audioInput'),
     recordBtn: document.getElementById('recordBtn'),
@@ -25,9 +26,13 @@ const elements = {
     audioPlayer: document.getElementById('audioPlayer'),
 
     generateBtn: document.getElementById('generateBtn'),
+    suggestRecipesBtn: document.getElementById('suggestRecipesBtn'),
     loadingState: document.getElementById('loadingState'),
+    loadingMessage: document.getElementById('loadingMessage'),
     uploadSection: document.getElementById('uploadSection'),
-    recipeSection: document.getElementById('recipeSection')
+    recipeSection: document.getElementById('recipeSection'),
+    suggestionsSection: document.getElementById('suggestionsSection'),
+    suggestionsList: document.getElementById('suggestionsList')
 };
 
 // Initialize
@@ -44,7 +49,7 @@ function setupImageUpload() {
     });
 
     elements.imageInput.addEventListener('change', (e) => {
-        handleImageFile(e.target.files[0]);
+        handleImageFiles(Array.from(e.target.files));
     });
 
     elements.imageDropZone.addEventListener('dragover', (e) => {
@@ -59,30 +64,57 @@ function setupImageUpload() {
     elements.imageDropZone.addEventListener('drop', (e) => {
         e.preventDefault();
         elements.imageDropZone.classList.remove('drag-over');
-        handleImageFile(e.dataTransfer.files[0]);
+        handleImageFiles(Array.from(e.dataTransfer.files));
     });
 }
 
-function handleImageFile(file) {
-    if (!file || !file.type.startsWith('image/')) {
-        alert('Please select a valid image file');
+function handleImageFiles(files) {
+    const imageFiles = files.filter(file => file.type.startsWith('image/'));
+
+    if (imageFiles.length === 0) {
+        alert('Please select valid image files');
         return;
     }
 
-    state.imageFile = file;
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-        elements.imagePreviewImg.src = e.target.result;
-        elements.imageDropZone.style.display = 'none';
-        elements.imagePreview.style.display = 'block';
-        checkFormValidity();
-    };
-    reader.readAsDataURL(file);
+    state.imageFiles = imageFiles;
+    displayImagePreviews();
+    checkFormValidity();
 }
 
-function removeImage() {
-    state.imageFile = null;
+function displayImagePreviews() {
+    elements.imagePreviewContainer.innerHTML = '';
+
+    state.imageFiles.forEach((file, index) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const imageWrapper = document.createElement('div');
+            imageWrapper.className = 'image-preview-item';
+            imageWrapper.innerHTML = `
+                <img src="${e.target.result}" alt="Ingredient ${index + 1}">
+                <button class="remove-single-btn" onclick="removeSingleImage(${index})" title="Remove this image">✕</button>
+                <span class="image-number">${index + 1}</span>
+            `;
+            elements.imagePreviewContainer.appendChild(imageWrapper);
+        };
+        reader.readAsDataURL(file);
+    });
+
+    elements.imageDropZone.style.display = 'none';
+    elements.imagePreview.style.display = 'block';
+}
+
+function removeSingleImage(index) {
+    state.imageFiles.splice(index, 1);
+    if (state.imageFiles.length === 0) {
+        removeAllImages();
+    } else {
+        displayImagePreviews();
+        checkFormValidity();
+    }
+}
+
+function removeAllImages() {
+    state.imageFiles = [];
     elements.imageInput.value = '';
     elements.imageDropZone.style.display = 'block';
     elements.imagePreview.style.display = 'none';
@@ -192,27 +224,34 @@ function removeAudio() {
 
 // ========== FORM VALIDATION ==========
 function checkFormValidity() {
-    const isValid = state.imageFile && state.audioFile;
-    elements.generateBtn.disabled = !isValid;
+    const hasImages = state.imageFiles.length > 0;
+    const hasAudio = state.audioFile !== null;
+
+    elements.generateBtn.disabled = !(hasImages && hasAudio);
+    elements.suggestRecipesBtn.disabled = !hasImages;
 }
 
 // ========== RECIPE GENERATION ==========
 function setupGenerateButton() {
     elements.generateBtn.addEventListener('click', generateRecipe);
+    elements.suggestRecipesBtn.addEventListener('click', generateRecipeSuggestions);
 }
 
 async function generateRecipe() {
-    if (!state.imageFile || !state.audioFile) {
-        alert('Please upload both ingredients photo and audio instructions');
+    if (state.imageFiles.length === 0 || !state.audioFile) {
+        alert('Please upload both ingredients photo(s) and audio instructions');
         return;
     }
 
-    elements.generateBtn.style.display = 'none';
+    document.querySelector('.button-group').style.display = 'none';
     elements.loadingState.style.display = 'block';
+    elements.loadingMessage.textContent = 'Analyzing ingredients and creating age-appropriate recipe...';
 
     try {
         const formData = new FormData();
-        formData.append('ingredients', state.imageFile);
+        state.imageFiles.forEach(file => {
+            formData.append('ingredients', file);
+        });
         formData.append('audio', state.audioFile);
 
         const response = await fetch('/api/baby-food/suggest', {
@@ -232,7 +271,45 @@ async function generateRecipe() {
     } catch (error) {
         console.error('Error generating recipe:', error);
         alert('Failed to generate baby food recipe. Please try again.');
-        elements.generateBtn.style.display = 'block';
+        document.querySelector('.button-group').style.display = 'flex';
+        elements.loadingState.style.display = 'none';
+    }
+}
+
+async function generateRecipeSuggestions() {
+    if (state.imageFiles.length === 0) {
+        alert('Please upload at least one ingredient photo');
+        return;
+    }
+
+    document.querySelector('.button-group').style.display = 'none';
+    elements.loadingState.style.display = 'block';
+    elements.loadingMessage.textContent = 'Generating unique recipe ideas from your ingredients...';
+
+    try {
+        const formData = new FormData();
+        state.imageFiles.forEach(file => {
+            formData.append('ingredients', file);
+        });
+
+        const response = await fetch('/api/baby-food/suggest-recipes', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (!response.ok) {
+            const error = await response.text();
+            throw new Error(`Failed to generate recipe suggestions: ${error}`);
+        }
+
+        const suggestions = await response.json();
+        state.recipeSuggestions = suggestions;
+        displayRecipeSuggestions(suggestions);
+
+    } catch (error) {
+        console.error('Error generating recipe suggestions:', error);
+        alert('Failed to generate recipe suggestions. Please try again.');
+        document.querySelector('.button-group').style.display = 'flex';
         elements.loadingState.style.display = 'none';
     }
 }
@@ -419,18 +496,65 @@ Generated with Baby Food Recipe Generator
     `.trim();
 }
 
+// ========== RECIPE SUGGESTIONS DISPLAY ==========
+function displayRecipeSuggestions(suggestions) {
+    elements.uploadSection.style.display = 'none';
+    elements.loadingState.style.display = 'none';
+    elements.suggestionsSection.style.display = 'block';
+
+    elements.suggestionsList.innerHTML = '';
+
+    suggestions.forEach((recipe, index) => {
+        const card = document.createElement('div');
+        card.className = 'suggestion-card';
+        card.innerHTML = `
+            <div class="suggestion-header">
+                <h3>${recipe.title}</h3>
+                <span class="age-badge-small">${recipe.age_range}</span>
+            </div>
+            <p class="suggestion-description">${recipe.description}</p>
+            <div class="suggestion-meta">
+                <span>⏱️ ${recipe.prep_time} + ${recipe.cook_time}</span>
+                <span>🥄 ${recipe.texture}</span>
+                <span>🍽️ ${recipe.servings}</span>
+            </div>
+            <div class="suggestion-nutrients">
+                <strong>Key Nutrients:</strong>
+                <div class="nutrient-tags">
+                    ${recipe.key_nutrients.map(n => `<span class="nutrient-tag">${n}</span>`).join('')}
+                </div>
+            </div>
+            <button class="view-recipe-btn" onclick="viewFullRecipe(${index})">
+                View Full Recipe →
+            </button>
+        `;
+        elements.suggestionsList.appendChild(card);
+    });
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function viewFullRecipe(index) {
+    const recipe = state.recipeSuggestions[index];
+    state.currentRecipe = recipe;
+    elements.suggestionsSection.style.display = 'none';
+    displayRecipe(recipe);
+}
+
 // ========== RESET FORM ==========
 function resetForm() {
-    state.imageFile = null;
+    state.imageFiles = [];
     state.audioFile = null;
     state.currentRecipe = null;
+    state.recipeSuggestions = [];
 
-    removeImage();
+    removeAllImages();
     removeAudio();
-    elements.generateBtn.style.display = 'block';
+    document.querySelector('.button-group').style.display = 'flex';
     elements.loadingState.style.display = 'none';
     elements.uploadSection.style.display = 'block';
     elements.recipeSection.style.display = 'none';
+    elements.suggestionsSection.style.display = 'none';
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }

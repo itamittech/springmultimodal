@@ -7,6 +7,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @RestController
 @RequestMapping("/api/recipe")
 @CrossOrigin(origins = "*") // Allow frontend to call this API
@@ -20,13 +23,15 @@ public class RecipeController {
 
     @PostMapping("/create")
     public ResponseEntity<RecipeResponse> createRecipe(
-            @RequestParam("image") MultipartFile dishImage,
+            @RequestParam("image") List<MultipartFile> dishImages,
             @RequestParam("audio") MultipartFile audioRecording
     ) {
-        Resource imageResource = dishImage.getResource();
+        List<Resource> imageResources = dishImages.stream()
+                .map(MultipartFile::getResource)
+                .collect(Collectors.toList());
         Resource audioResource = audioRecording.getResource();
 
-        RecipeResponse recipe = recipeService.createRecipe(imageResource, audioResource);
+        RecipeResponse recipe = recipeService.createRecipe(imageResources, audioResource);
 
         return ResponseEntity.ok(recipe);
     }

@@ -11,6 +11,8 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.util.MimeTypeUtils;
 
+import java.util.List;
+
 @Service
 public class RecipeService {
 
@@ -28,9 +30,9 @@ public class RecipeService {
         this.objectMapper = objectMapper;
     }
 
-    public RecipeResponse createRecipe(Resource dishImage, Resource audioRecording) {
-        // Step 1: Analyze the dish image
-        String visualAnalysis = analyzeDishImage(dishImage);
+    public RecipeResponse createRecipe(List<Resource> dishImages, Resource audioRecording) {
+        // Step 1: Analyze all dish images
+        String visualAnalysis = analyzeDishImages(dishImages);
 
         // Step 2: Transcribe cooking instructions from audio
         String cookingInstructions = transcribeAudio(audioRecording);
@@ -39,22 +41,30 @@ public class RecipeService {
         return generateStructuredRecipe(visualAnalysis, cookingInstructions);
     }
 
-    private String analyzeDishImage(Resource dishImage) {
+    private String analyzeDishImages(List<Resource> dishImages) {
         String prompt = """
-                Analyze this food photograph and provide:
-                1. What dish this appears to be (name/title)
-                2. Visual description of the dish (colors, plating, garnishes)
+                Analyze all the food photographs and provide:
+                1. What dish(es) these appear to be (name/title)
+                2. Visual description of the dish(es) (colors, plating, garnishes)
                 3. Cuisine type (Italian, Asian, American, etc.)
                 4. Estimated serving size visible
+                5. Different stages or angles of the dish if multiple images show the same dish
+                6. Different components or ingredients if images show different parts
 
+                Combine insights from all images to create a comprehensive analysis.
                 Be specific and appetizing in your description.
                 """;
 
-        return chatClient.prompt()
-                .user(userSpec -> userSpec
-                        .text(prompt)
-                        .media(MimeTypeUtils.IMAGE_JPEG, dishImage)
-                )
+        var promptBuilder = chatClient.prompt()
+                .user(userSpec -> {
+                    userSpec.text(prompt);
+                    // Add all images to the prompt
+                    for (Resource image : dishImages) {
+                        userSpec.media(MimeTypeUtils.IMAGE_JPEG, image);
+                    }
+                });
+
+        return promptBuilder
                 .call()
                 .content();
     }

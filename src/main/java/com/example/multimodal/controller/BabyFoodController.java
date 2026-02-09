@@ -7,6 +7,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @RestController
 @RequestMapping("/api/baby-food")
 @CrossOrigin(origins = "*")
@@ -20,14 +23,29 @@ public class BabyFoodController {
 
     @PostMapping("/suggest")
     public ResponseEntity<BabyFoodRecipeResponse> suggestRecipe(
-            @RequestParam("ingredients") MultipartFile ingredientImage,
+            @RequestParam("ingredients") List<MultipartFile> ingredientImages,
             @RequestParam("audio") MultipartFile parentalInstructions
     ) {
-        Resource imageResource = ingredientImage.getResource();
+        List<Resource> imageResources = ingredientImages.stream()
+                .map(MultipartFile::getResource)
+                .collect(Collectors.toList());
         Resource audioResource = parentalInstructions.getResource();
 
-        BabyFoodRecipeResponse recipe = babyFoodService.suggestRecipe(imageResource, audioResource);
+        BabyFoodRecipeResponse recipe = babyFoodService.suggestRecipe(imageResources, audioResource);
 
         return ResponseEntity.ok(recipe);
+    }
+
+    @PostMapping("/suggest-recipes")
+    public ResponseEntity<List<BabyFoodRecipeResponse>> suggestUniqueRecipes(
+            @RequestParam("ingredients") List<MultipartFile> ingredientImages
+    ) {
+        List<Resource> imageResources = ingredientImages.stream()
+                .map(MultipartFile::getResource)
+                .collect(Collectors.toList());
+
+        List<BabyFoodRecipeResponse> recipeSuggestions = babyFoodService.suggestUniqueRecipes(imageResources);
+
+        return ResponseEntity.ok(recipeSuggestions);
     }
 }

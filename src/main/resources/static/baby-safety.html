@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baby Safety Tools</title>
+    <link rel="stylesheet" href="baby-safety-styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🛡️ Baby Safety Tools</h1>
+            <p class="subtitle">AI-powered safety checks for peace of mind</p>
+            <a href="index.html" class="back-link">← Back to Home</a>
+        </header>
+
+        <!-- Feature Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="portion">
+                📏 Portion Analyzer
+            </button>
+            <button class="tab-btn" data-tab="choking">
+                ⚠️ Choking Check
+            </button>
+            <button class="tab-btn" data-tab="coach">
+                👵 Safety Coach
+            </button>
+        </div>
+
+        <!-- Feature 1: Portion Analyzer -->
+        <section id="portionTab" class="tab-content active">
+            <div class="feature-card">
+                <div class="feature-header">
+                    <div class="feature-icon">📏</div>
+                    <div>
+                        <h2>Meal Portion Analyzer</h2>
+                        <p>Check if your baby's meal portion is just right</p>
+                    </div>
+                </div>
+
+                <div class="input-section">
+                    <div class="input-group">
+                        <label for="portionAge">Baby's Age (months)</label>
+                        <input type="number" id="portionAge" min="4" max="36" placeholder="e.g., 8" required>
+                        <span class="hint">Age helps us provide accurate portion guidance</span>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Photo of Prepared Meal</label>
+                        <div id="portionDropZone" class="drop-zone">
+                            <input type="file" id="portionImageInput" accept="image/*" hidden>
+                            <div class="drop-zone-content">
+                                <span class="upload-icon">📸</span>
+                                <p>Drag & drop or <span class="link">browse</span></p>
+                                <span class="hint-text">Take a photo of the meal in baby's bowl/plate</span>
+                            </div>
+                        </div>
+                        <div id="portionPreview" class="preview" style="display: none;">
+                            <img id="portionPreviewImage" alt="Meal preview">
+                            <button class="remove-btn" onclick="removePortionImage()">✕</button>
+                        </div>
+                    </div>
+
+                    <button id="analyzePortionBtn" class="action-btn primary" disabled>
+                        Analyze Portion Size
+                    </button>
+                </div>
+
+                <!-- Loading State -->
+                <div id="portionLoading" class="loading-state" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Analyzing meal portion...</p>
+                </div>
+
+                <!-- Results -->
+                <div id="portionResults" class="results-section" style="display: none;">
+                    <button class="back-btn" onclick="resetPortion()">← Analyze Another Meal</button>
+
+                    <div class="result-header">
+                        <div id="portionStatusIcon" class="status-icon"></div>
+                        <h3 id="portionStatusText"></h3>
+                    </div>
+
+                    <div class="result-card">
+                        <h4>📋 Meal Overview</h4>
+                        <p id="mealDescription"></p>
+                        <div id="identifiedFoods" class="food-tags"></div>
+                    </div>
+
+                    <div class="result-card">
+                        <h4>📏 Portion Assessment</h4>
+                        <div class="portion-comparison">
+                            <div class="portion-item">
+                                <span class="label">Estimated Portion:</span>
+                                <span id="estimatedPortion" class="value"></span>
+                            </div>
+                            <div class="portion-item">
+                                <span class="label">Recommended Portion:</span>
+                                <span id="recommendedPortion" class="value"></span>
+                            </div>
+                        </div>
+                        <p id="portionFeedback" class="feedback"></p>
+                    </div>
+
+                    <div class="result-card">
+                        <h4>🥗 Nutrition Balance</h4>
+                        <p id="nutritionFeedback"></p>
+                    </div>
+
+                    <div class="result-card">
+                        <h4>💡 Suggestions</h4>
+                        <ul id="portionSuggestions"></ul>
+                    </div>
+
+                    <div class="result-card">
+                        <h4>👨‍👩‍👧 Parent Tips</h4>
+                        <ul id="portionTips"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feature 2: Choking Hazard Detector -->
+        <section id="chokingTab" class="tab-content">
+            <div class="feature-card">
+                <div class="feature-header">
+                    <div class="feature-icon">⚠️</div>
+                    <div>
+                        <h2>Choking Hazard Detector</h2>
+                        <p>Safety check before your baby eats</p>
+                    </div>
+                </div>
+
+                <div class="safety-notice alert">
+                    <strong>⚠️ Safety First:</strong> This tool provides guidance but doesn't replace supervision.
+                    Always watch your baby while eating and know infant CPR.
+                </div>
+
+                <div class="input-section">
+                    <div class="input-group">
+                        <label for="chokingAge">Baby's Age (months)</label>
+                        <input type="number" id="chokingAge" min="4" max="48" placeholder="e.g., 10" required>
+                        <span class="hint">Different ages have different choking risks</span>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Photo of Food on Baby's Plate</label>
+                        <div id="chokingDropZone" class="drop-zone">
+                            <input type="file" id="chokingImageInput" accept="image/*" hidden>
+                            <div class="drop-zone-content">
+                                <span class="upload-icon">📸</span>
+                                <p>Drag & drop or <span class="link">browse</span></p>
+                                <span class="hint-text">Clear photo showing all food pieces</span>
+                            </div>
+                        </div>
+                        <div id="chokingPreview" class="preview" style="display: none;">
+                            <img id="chokingPreviewImage" alt="Food preview">
+                            <button class="remove-btn" onclick="removeChokingImage()">✕</button>
+                        </div>
+                    </div>
+
+                    <button id="checkChokingBtn" class="action-btn primary" disabled>
+                        Check for Choking Hazards
+                    </button>
+                </div>
+
+                <!-- Loading State -->
+                <div id="chokingLoading" class="loading-state" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Analyzing food safety...</p>
+                </div>
+
+                <!-- Results -->
+                <div id="chokingResults" class="results-section" style="display: none;">
+                    <button class="back-btn" onclick="resetChoking()">← Check Another Meal</button>
+
+                    <div class="result-header">
+                        <div id="chokingStatusIcon" class="status-icon"></div>
+                        <h3 id="chokingStatusText"></h3>
+                    </div>
+
+                    <div id="overallAssessment" class="result-card"></div>
+
+                    <!-- Choking Hazards (if any) -->
+                    <div id="hazardsSection" class="result-card hazards" style="display: none;">
+                        <h4>🚨 Choking Hazards Detected</h4>
+                        <div id="hazardsList"></div>
+                    </div>
+
+                    <!-- Required Actions -->
+                    <div id="actionsSection" class="result-card actions" style="display: none;">
+                        <h4>✋ Required Actions Before Serving</h4>
+                        <ol id="requiredActions"></ol>
+                    </div>
+
+                    <!-- Safe Items -->
+                    <div id="safeItemsSection" class="result-card safe" style="display: none;">
+                        <h4>✅ Safe Items</h4>
+                        <div id="safeItems" class="food-tags"></div>
+                    </div>
+
+                    <!-- Preparation Tips -->
+                    <div id="prepTipsSection" class="result-card" style="display: none;">
+                        <h4>💡 Preparation Tips</h4>
+                        <ul id="preparationTips"></ul>
+                    </div>
+
+                    <!-- Identified Foods -->
+                    <div id="identifiedFoodsSection" class="result-card">
+                        <h4>🍽️ Identified Foods</h4>
+                        <div id="chokingFoodsList"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feature 3: Grandparent Safety Coach -->
+        <section id="coachTab" class="tab-content">
+            <div class="feature-card">
+                <div class="feature-header">
+                    <div class="feature-icon">👵</div>
+                    <div>
+                        <h2>Safety Coach for Caregivers</h2>
+                        <p>Get gentle, evidence-based answers to safety questions</p>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <p><strong>For grandparents, babysitters, and all caregivers:</strong> Baby safety guidelines
+                    have changed over the years. Get up-to-date, gentle guidance on modern baby feeding safety.</p>
+                </div>
+
+                <div class="input-section">
+                    <div class="input-group">
+                        <label for="coachAge">Baby's Age (months) - Optional</label>
+                        <input type="number" id="coachAge" min="0" max="48" placeholder="e.g., 11">
+                        <span class="hint">Helps provide age-specific guidance</span>
+                    </div>
+
+                    <div class="question-methods">
+                        <div class="method-tab active" data-method="text">
+                            <span>✍️ Type Question</span>
+                        </div>
+                        <div class="method-tab" data-method="voice">
+                            <span>🎤 Voice Question</span>
+                        </div>
+                    </div>
+
+                    <!-- Text Input Method -->
+                    <div id="textMethod" class="method-content active">
+                        <div class="input-group">
+                            <label for="safetyQuestion">Your Safety Question</label>
+                            <textarea
+                                id="safetyQuestion"
+                                rows="4"
+                                placeholder="Example: Can I give my 10-month-old honey in warm milk? Can babies eat grapes? Is it okay to add a little salt to baby's food?"
+                            ></textarea>
+                        </div>
+
+                        <div class="example-questions">
+                            <p class="example-label">Common Questions:</p>
+                            <button class="example-btn" onclick="fillQuestion('Can I give my baby honey?')">
+                                Can I give honey?
+                            </button>
+                            <button class="example-btn" onclick="fillQuestion('Are grapes safe for babies?')">
+                                Are grapes safe?
+                            </button>
+                            <button class="example-btn" onclick="fillQuestion('Can I add salt to baby food?')">
+                                Can I add salt?
+                            </button>
+                            <button class="example-btn" onclick="fillQuestion('When can babies drink cow milk?')">
+                                When cow's milk?
+                            </button>
+                        </div>
+
+                        <button id="askQuestionBtn" class="action-btn primary" disabled>
+                            Get Safety Guidance
+                        </button>
+                    </div>
+
+                    <!-- Voice Input Method -->
+                    <div id="voiceMethod" class="method-content">
+                        <div class="input-group">
+                            <label>Ask Your Question by Voice</label>
+                            <div class="audio-controls">
+                                <button id="coachRecordBtn" class="record-btn">
+                                    <span class="record-icon">⏺</span>
+                                    Start Recording
+                                </button>
+                                <div id="coachRecordingStatus" class="recording-status" style="display: none;">
+                                    <div class="pulse"></div>
+                                    <span id="coachRecordingTime">0:00</span>
+                                </div>
+                            </div>
+                            <p class="hint">Or upload an audio file:</p>
+                            <input type="file" id="coachAudioInput" accept="audio/*" class="file-input">
+                            <div id="coachAudioPreview" class="preview" style="display: none;">
+                                <audio id="coachAudioPlayer" controls></audio>
+                                <button class="remove-btn" onclick="removeCoachAudio()">✕</button>
+                            </div>
+                        </div>
+
+                        <button id="askVoiceQuestionBtn" class="action-btn primary" disabled>
+                            Get Safety Guidance
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div id="coachLoading" class="loading-state" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Getting safety guidance...</p>
+                </div>
+
+                <!-- Results -->
+                <div id="coachResults" class="results-section" style="display: none;">
+                    <button class="back-btn" onclick="resetCoach()">← Ask Another Question</button>
+
+                    <div class="result-header">
+                        <div id="coachStatusIcon" class="status-icon"></div>
+                        <h3 id="coachShortAnswer"></h3>
+                    </div>
+
+                    <div class="result-card">
+                        <h4>❓ Your Question</h4>
+                        <p id="coachQuestion" class="question-text"></p>
+                    </div>
+
+                    <div class="result-card">
+                        <h4>💬 Detailed Explanation</h4>
+                        <p id="detailedExplanation"></p>
+                    </div>
+
+                    <div class="result-card">
+                        <h4>🔬 Why It Matters</h4>
+                        <p id="whyItMatters"></p>
+                        <p class="scientific-basis"><em id="scientificBasis"></em></p>
+                    </div>
+
+                    <div id="recommendationsSection" class="result-card" style="display: none;">
+                        <h4>✅ Recommendations</h4>
+                        <ul id="recommendations"></ul>
+                    </div>
+
+                    <div id="alternativesSection" class="result-card" style="display: none;">
+                        <h4>🔄 Safer Alternatives</h4>
+                        <ul id="saferAlternatives"></ul>
+                    </div>
+
+                    <div id="warningSignsSection" class="result-card warning" style="display: none;">
+                        <h4>⚠️ Warning Signs to Watch For</h4>
+                        <ul id="warningSigns"></ul>
+                    </div>
+
+                    <div class="result-card shareable">
+                        <h4>📤 Share with Caregivers</h4>
+                        <div class="caregiver-summary-box">
+                            <p id="caregiverSummary"></p>
+                        </div>
+                        <button class="action-btn" onclick="copyCaregiverSummary()">
+                            📋 Copy Summary
+                        </button>
+                    </div>
+
+                    <div class="result-card">
+                        <h4>👨‍⚕️ When to Consult Doctor</h4>
+                        <p id="consultDoctor"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="baby-safety-app.js"></script>
+</body>
+</html>

@@ -22,14 +22,14 @@
                 <div class="upload-card">
                     <div class="upload-icon">🥕</div>
                     <h3>1. Photo of Ingredients</h3>
-                    <p class="hint-text">Sweet potato, dal, avocado, cerelac, etc.</p>
+                    <p class="hint-text">Sweet potato, dal, avocado, cerelac, etc. (Select multiple images)</p>
                     <div id="imageDropZone" class="drop-zone">
-                        <input type="file" id="imageInput" accept="image/*" hidden>
-                        <p>Drag & drop or <span class="link">browse</span></p>
+                        <input type="file" id="imageInput" accept="image/*" multiple hidden>
+                        <p>Drag & drop or <span class="link">browse</span> (multiple images supported)</p>
                     </div>
                     <div id="imagePreview" class="preview" style="display: none;">
-                        <img id="imagePreviewImg" alt="Ingredients preview">
-                        <button class="remove-btn" onclick="removeImage()">✕</button>
+                        <div id="imagePreviewContainer" class="image-preview-grid"></div>
+                        <button class="remove-btn" onclick="removeAllImages()">✕ Remove All</button>
                     </div>
                 </div>
 
@@ -68,15 +68,30 @@
                 </div>
             </div>
 
-            <!-- Generate Button -->
-            <button id="generateBtn" class="generate-btn" disabled>
-                Generate Safe Recipe ✨
-            </button>
+            <!-- Generate Buttons -->
+            <div class="button-group">
+                <button id="generateBtn" class="generate-btn" disabled>
+                    Generate Safe Recipe ✨
+                </button>
+                <button id="suggestRecipesBtn" class="generate-btn secondary-btn" disabled>
+                    Get Unique Recipe Ideas 💡
+                </button>
+            </div>
 
             <!-- Loading State -->
             <div id="loadingState" class="loading-state" style="display: none;">
                 <div class="spinner"></div>
-                <p>Analyzing ingredients and creating age-appropriate recipe...</p>
+                <p id="loadingMessage">Analyzing ingredients and creating age-appropriate recipe...</p>
+            </div>
+        </section>
+
+        <!-- Recipe Suggestions Section -->
+        <section id="suggestionsSection" class="suggestions-section" style="display: none;">
+            <div class="suggestions-container">
+                <button class="back-btn" onclick="resetForm()">← Back to Upload</button>
+                <h2>✨ Unique Baby Food Recipe Ideas</h2>
+                <p class="suggestions-subtitle">Here are creative recipes you can make with your ingredients:</p>
+                <div id="suggestionsList" class="suggestions-grid"></div>
             </div>
         </section>
 

@@ -1,6 +1,6 @@
 // State management
 let state = {
-    imageFile: null,
+    imageFiles: [],
     audioFile: null,
     isRecording: false,
     mediaRecorder: null,
@@ -15,7 +15,7 @@ const elements = {
     imageInput: document.getElementById('imageInput'),
     imageDropZone: document.getElementById('imageDropZone'),
     imagePreview: document.getElementById('imagePreview'),
-    imagePreviewImg: document.getElementById('imagePreviewImg'),
+    imagePreviewContainer: document.getElementById('imagePreviewContainer'),
 
     audioInput: document.getElementById('audioInput'),
     recordBtn: document.getElementById('recordBtn'),
@@ -46,7 +46,7 @@ function setupImageUpload() {
 
     // File selection
     elements.imageInput.addEventListener('change', (e) => {
-        handleImageFile(e.target.files[0]);
+        handleImageFiles(Array.from(e.target.files));
     });
 
     // Drag and drop
@@ -62,31 +62,57 @@ function setupImageUpload() {
     elements.imageDropZone.addEventListener('drop', (e) => {
         e.preventDefault();
         elements.imageDropZone.classList.remove('drag-over');
-        handleImageFile(e.dataTransfer.files[0]);
+        handleImageFiles(Array.from(e.dataTransfer.files));
     });
 }
 
-function handleImageFile(file) {
-    if (!file || !file.type.startsWith('image/')) {
-        alert('Please select a valid image file');
+function handleImageFiles(files) {
+    const imageFiles = files.filter(file => file.type.startsWith('image/'));
+
+    if (imageFiles.length === 0) {
+        alert('Please select valid image files');
         return;
     }
 
-    state.imageFile = file;
-
-    // Show preview
-    const reader = new FileReader();
-    reader.onload = (e) => {
-        elements.imagePreviewImg.src = e.target.result;
-        elements.imageDropZone.style.display = 'none';
-        elements.imagePreview.style.display = 'block';
-        checkFormValidity();
-    };
-    reader.readAsDataURL(file);
+    state.imageFiles = imageFiles;
+    displayImagePreviews();
+    checkFormValidity();
 }
 
-function removeImage() {
-    state.imageFile = null;
+function displayImagePreviews() {
+    elements.imagePreviewContainer.innerHTML = '';
+
+    state.imageFiles.forEach((file, index) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const imageWrapper = document.createElement('div');
+            imageWrapper.className = 'image-preview-item';
+            imageWrapper.innerHTML = `
+                <img src="${e.target.result}" alt="Dish ${index + 1}">
+                <button class="remove-single-btn" onclick="removeSingleImage(${index})" title="Remove this image">✕</button>
+                <span class="image-number">${index + 1}</span>
+            `;
+            elements.imagePreviewContainer.appendChild(imageWrapper);
+        };
+        reader.readAsDataURL(file);
+    });
+
+    elements.imageDropZone.style.display = 'none';
+    elements.imagePreview.style.display = 'block';
+}
+
+function removeSingleImage(index) {
+    state.imageFiles.splice(index, 1);
+    if (state.imageFiles.length === 0) {
+        removeAllImages();
+    } else {
+        displayImagePreviews();
+        checkFormValidity();
+    }
+}
+
+function removeAllImages() {
+    state.imageFiles = [];
     elements.imageInput.value = '';
     elements.imageDropZone.style.display = 'block';
     elements.imagePreview.style.display = 'none';
@@ -198,8 +224,9 @@ function removeAudio() {
 
 // ========== FORM VALIDATION ==========
 function checkFormValidity() {
-    const isValid = state.imageFile && state.audioFile;
-    elements.generateBtn.disabled = !isValid;
+    const hasImages = state.imageFiles.length > 0;
+    const hasAudio = state.audioFile !== null;
+    elements.generateBtn.disabled = !(hasImages && hasAudio);
 }
 
 // ========== RECIPE GENERATION ==========
@@ -208,8 +235,8 @@ function setupGenerateButton() {
 }
 
 async function generateRecipe() {
-    if (!state.imageFile || !state.audioFile) {
-        alert('Please upload both an image and audio recording');
+    if (state.imageFiles.length === 0 || !state.audioFile) {
+        alert('Please upload both image(s) and audio recording');
         return;
     }
 
@@ -219,7 +246,9 @@ async function generateRecipe() {
 
     try {
         const formData = new FormData();
-        formData.append('image', state.imageFile);
+        state.imageFiles.forEach(file => {
+            formData.append('image', file);
+        });
         formData.append('audio', state.audioFile);
 
         const response = await fetch('/api/recipe/create', {
@@ -368,12 +397,12 @@ Generated with AI Recipe Creator
 // ========== RESET FORM ==========
 function resetForm() {
     // Clear state
-    state.imageFile = null;
+    state.imageFiles = [];
     state.audioFile = null;
     state.currentRecipe = null;
 
     // Reset UI
-    removeImage();
+    removeAllImages();
     removeAudio();
     elements.generateBtn.style.display = 'block';
     elements.loadingState.style.display = 'none';
