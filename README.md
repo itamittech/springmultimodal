@@ -87,7 +87,19 @@ BabySafe AI is a **comprehensive baby feeding platform** that uses multimodal AI
 
 **Perfect for:** Weekly meal prep, using up pantry items, introducing new foods
 
-### 6. 🍳 **Recipe Creator** (Bonus Feature)
+### 6. 🥦 **Food Explorer Stories** (New!)
+
+**"Turn Mealtime into Magic Time"**
+
+- **Upload a food photo** - "What's this?"
+- **Meet Chef Hop** 🐰 - A friendly virtual guide who narrates the story
+- **Get an Enchanted Story** - Turn broccoli into "Trees of Strength" or carrots into "Vision Wands"
+- **Hear it Aloud** - AI-generated voice narration for a storytelling experience
+- **Watch the Magic** - Automatically generates an animated video (via Remotion) starring the food!
+
+**Perfect for:** Picky eaters, making nutrition fun, engaging kids with their food
+
+### 7. 🍳 **Recipe Creator** (Bonus Feature)
 
 **"For when you're cooking for yourself"**
 
@@ -185,6 +197,19 @@ BabySafe AI is a **comprehensive baby feeding platform** that uses multimodal AI
 2. Snap a photo of the nutrition facts
 3. Get Result: *"⚠️ CAUTION: This yogurt contains 12g of added sugar, which is high for a toddler. It also contains carrageenan (additive). Better choice: Plain whole milk yogurt with mashed fruit."*
 4. Put it back and grab the plain yogurt instead.
+
+### **Scenario 6: The Picky Eater**
+
+**Problem:** Your toddler refuses to eat carrots, calling them "yucky orange sticks."
+
+**Solution:**
+
+1. Open **Food Explorer**
+2. Snap a photo of the carrots and enter child's name ("Noah")
+3. **Chef Hop** appears! 🐰
+4. **Story Time:** *"In the magical land of Crunch, Noah found the Golden Wands of Night Vision! With one bite, he could see in the dark like an owl..."*
+5. **Watch the Video:** A colorful animation plays showing Noah and the magic carrots.
+6. Noah takes a bite to get his "superpower."
 
 ---
 
@@ -471,6 +496,8 @@ multimodal/
 - **Spring AI 2.0.0-M2** - AI integration framework with multimodal support
 - **OpenAI GPT-4o** - Vision analysis + conversational AI
 - **OpenAI Whisper** - Audio transcription for voice inputs
+- **OpenAI TTS** - Text-to-Speech for story narration
+- **Remotion** - Programmatic video generation (React-based)
 - **Java 21** - Latest LTS version
 - **Maven** - Build and dependency management
 - **Vanilla JavaScript** - No frameworks, fast and lightweight
