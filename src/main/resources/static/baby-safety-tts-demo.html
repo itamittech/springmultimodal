@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baby Safety AI with Text-to-Speech Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .feature {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+        }
+
+        .feature h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input[type="file"],
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: normal;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f0f7ff;
+            border-radius: 12px;
+            border: 2px solid #667eea;
+        }
+
+        .result h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .result pre {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        .audio-player {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .audio-player audio {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .speaker-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        .info-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .info-box strong {
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍼 Baby Safety AI</h1>
+        <p class="subtitle">AI-powered safety analysis with human-like voice responses</p>
+
+        <div class="info-box">
+            <strong>🎙️ New Feature:</strong> All responses can now be spoken aloud using OpenAI's shimmer voice!
+            Just check the "Include Audio" option.
+        </div>
+
+        <!-- Feature 1: Safety Q&A -->
+        <div class="feature">
+            <h2>💬 Safety Question (Text)</h2>
+            <p style="color: #666; margin-bottom: 20px;">Ask questions about baby food safety - great for grandparents and caregivers!</p>
+
+            <div class="form-group">
+                <label for="question">Your Question:</label>
+                <input type="text" id="question" placeholder="e.g., Is honey safe for my 10-month-old baby?">
+            </div>
+
+            <div class="form-group">
+                <label for="age1">Baby's Age (months) - Optional:</label>
+                <input type="number" id="age1" placeholder="e.g., 10">
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="includeAudio1" checked>
+                <label for="includeAudio1">🔊 Include spoken audio response</label>
+            </div>
+
+            <button onclick="askSafetyQuestion()">Get Answer</button>
+
+            <div id="result1" style="display: none;" class="result">
+                <h3>Answer:</h3>
+                <pre id="answerText"></pre>
+                <div id="audioPlayer1" style="display: none;" class="audio-player">
+                    <div class="speaker-icon">🔊</div>
+                    <p><strong>Listen to the answer:</strong></p>
+                    <audio id="audio1" controls></audio>
+                </div>
+            </div>
+            <div id="loading1" class="loading" style="display: none;">Thinking... 🤔</div>
+        </div>
+
+        <!-- Example cURL Commands -->
+        <div class="feature">
+            <h2>📝 Example API Calls</h2>
+            <p style="color: #666; margin-bottom: 15px;">Use these cURL commands to test the API:</p>
+
+            <pre style="background: #f8f9fa; padding: 15px; border-radius: 8px; overflow-x: auto;">
+# Ask a safety question with audio
+curl -X POST "http://localhost:8080/api/baby-safety/ask-safety-question" \
+  -F "question=Is honey safe for babies?" \
+  -F "age=10" \
+  -F "includeAudio=true"
+
+# Check choking hazards with audio
+curl -X POST "http://localhost:8080/api/baby-safety/check-choking-hazards" \
+  -F "food=@baby-meal.jpg" \
+  -F "age=8" \
+  -F "includeAudio=true"
+
+# Analyze meal portion with audio
+curl -X POST "http://localhost:8080/api/baby-safety/analyze-portion" \
+  -F "meal=@baby-plate.jpg" \
+  -F "age=12" \
+  -F "includeAudio=true"
+            </pre>
+        </div>
+
+        <!-- Technical Details -->
+        <div class="feature">
+            <h2>⚙️ How It Works</h2>
+            <ul style="line-height: 2; color: #555; margin-left: 20px;">
+                <li><strong>Voice:</strong> OpenAI's "shimmer" - gentle, human-like</li>
+                <li><strong>Model:</strong> tts-1 (optimized for speed)</li>
+                <li><strong>Format:</strong> MP3 audio (base64-encoded)</li>
+                <li><strong>Perfect for:</strong> Hands-free cooking, visually impaired users, grandparents</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        async function askSafetyQuestion() {
+            const question = document.getElementById('question').value;
+            const age = document.getElementById('age1').value;
+            const includeAudio = document.getElementById('includeAudio1').checked;
+
+            if (!question.trim()) {
+                alert('Please enter a question');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading1').style.display = 'block';
+            document.getElementById('result1').style.display = 'none';
+
+            try {
+                const formData = new FormData();
+                formData.append('question', question);
+                if (age) formData.append('age', age);
+                formData.append('includeAudio', includeAudio);
+
+                const response = await fetch('/api/baby-safety/ask-safety-question', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                // Display text response
+                document.getElementById('answerText').textContent = JSON.stringify(data, null, 2);
+                document.getElementById('result1').style.display = 'block';
+
+                // Handle audio if present
+                if (includeAudio && data.audio_base64) {
+                    const audioPlayer = document.getElementById('audioPlayer1');
+                    const audio = document.getElementById('audio1');
+
+                    // Create audio source from base64
+                    const audioData = `data:${data.audio_content_type};base64,${data.audio_base64}`;
+                    audio.src = audioData;
+
+                    audioPlayer.style.display = 'block';
+
+                    // Auto-play the audio
+                    audio.play().catch(err => {
+                        console.log('Auto-play prevented. Click play button to hear audio.');
+                    });
+                } else {
+                    document.getElementById('audioPlayer1').style.display = 'none';
+                }
+
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                document.getElementById('loading1').style.display = 'none';
+            }
+        }
+
+        // Allow Enter key to submit
+        document.getElementById('question').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                askSafetyQuestion();
+            }
+        });
+    </script>
+</body>
+</html>

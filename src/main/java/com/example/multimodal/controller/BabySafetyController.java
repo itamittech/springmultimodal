@@ -26,15 +26,19 @@ public class BabySafetyController {
      *
      * @param mealImage Photo of the prepared meal
      * @param babyAgeMonths Baby's age in months
+     * @param language Response language (e.g., "English", "Hindi") - default: English
+     * @param includeAudio Optional: include spoken audio response (default: false)
      * @return Portion analysis with feedback and suggestions
      */
     @PostMapping("/analyze-portion")
     public ResponseEntity<PortionAnalysisResponse> analyzePortion(
             @RequestParam("meal") MultipartFile mealImage,
-            @RequestParam("age") int babyAgeMonths
+            @RequestParam("age") int babyAgeMonths,
+            @RequestParam(value = "language", defaultValue = "English") String language,
+            @RequestParam(value = "includeAudio", defaultValue = "false") boolean includeAudio
     ) {
         Resource imageResource = mealImage.getResource();
-        PortionAnalysisResponse analysis = babySafetyService.analyzeMealPortion(imageResource, babyAgeMonths);
+        PortionAnalysisResponse analysis = babySafetyService.analyzeMealPortion(imageResource, babyAgeMonths, language, includeAudio);
         return ResponseEntity.ok(analysis);
     }
 
@@ -44,15 +48,19 @@ public class BabySafetyController {
      *
      * @param foodImage Photo of the food on baby's plate
      * @param babyAgeMonths Baby's age in months
+     * @param language Response language (e.g., "English", "Hindi") - default: English
+     * @param includeAudio Optional: include spoken audio response (default: false)
      * @return Choking hazard analysis with safety warnings and fixes
      */
     @PostMapping("/check-choking-hazards")
     public ResponseEntity<ChokingHazardResponse> checkChokingHazards(
             @RequestParam("food") MultipartFile foodImage,
-            @RequestParam("age") int babyAgeMonths
+            @RequestParam("age") int babyAgeMonths,
+            @RequestParam(value = "language", defaultValue = "English") String language,
+            @RequestParam(value = "includeAudio", defaultValue = "false") boolean includeAudio
     ) {
         Resource imageResource = foodImage.getResource();
-        ChokingHazardResponse analysis = babySafetyService.detectChokingHazards(imageResource, babyAgeMonths);
+        ChokingHazardResponse analysis = babySafetyService.detectChokingHazards(imageResource, babyAgeMonths, language, includeAudio);
         return ResponseEntity.ok(analysis);
     }
 
@@ -62,14 +70,18 @@ public class BabySafetyController {
      *
      * @param question The safety question
      * @param babyAgeMonths Optional baby's age in months
+     * @param language Response language (e.g., "English", "Hindi") - default: English
+     * @param includeAudio Optional: include spoken audio response (default: false)
      * @return Educational answer with safety guidance
      */
     @PostMapping("/ask-safety-question")
     public ResponseEntity<SafetyCoachResponse> askSafetyQuestion(
             @RequestParam("question") String question,
-            @RequestParam(value = "age", required = false) Integer babyAgeMonths
+            @RequestParam(value = "age", required = false) Integer babyAgeMonths,
+            @RequestParam(value = "language", defaultValue = "English") String language,
+            @RequestParam(value = "includeAudio", defaultValue = "false") boolean includeAudio
     ) {
-        SafetyCoachResponse response = babySafetyService.answerSafetyQuestion(question, babyAgeMonths);
+        SafetyCoachResponse response = babySafetyService.answerSafetyQuestion(question, babyAgeMonths, language, includeAudio);
         return ResponseEntity.ok(response);
     }
 
@@ -79,15 +91,19 @@ public class BabySafetyController {
      *
      * @param audioRecording Voice recording of the question
      * @param babyAgeMonths Optional baby's age in months
+     * @param language Response language (e.g., "English", "Hindi") - default: English
+     * @param includeAudio Optional: include spoken audio response (default: false)
      * @return Educational answer with safety guidance
      */
     @PostMapping("/ask-safety-question-voice")
     public ResponseEntity<SafetyCoachResponse> askSafetyQuestionVoice(
             @RequestParam("audio") MultipartFile audioRecording,
-            @RequestParam(value = "age", required = false) Integer babyAgeMonths
+            @RequestParam(value = "age", required = false) Integer babyAgeMonths,
+            @RequestParam(value = "language", defaultValue = "English") String language,
+            @RequestParam(value = "includeAudio", defaultValue = "false") boolean includeAudio
     ) {
         Resource audioResource = audioRecording.getResource();
-        SafetyCoachResponse response = babySafetyService.answerSafetyQuestionVoice(audioResource, babyAgeMonths);
+        SafetyCoachResponse response = babySafetyService.answerSafetyQuestionVoice(audioResource, babyAgeMonths, language, includeAudio);
         return ResponseEntity.ok(response);
     }
 }

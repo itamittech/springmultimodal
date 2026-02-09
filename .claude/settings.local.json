@@ -13,7 +13,15 @@
       "Bash(taskkill:*)",
       "Bash(test:*)",
       "Bash(git remote set-url:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(ls:*)",
+      "Bash(git rm:*)",
+      "Bash(./mvnw dependency:tree:*)",
+      "Bash(jar -tf:*)",
+      "Bash(find:*)",
+      "Bash(./mvnw clean test:*)"
     ]
   }
 }

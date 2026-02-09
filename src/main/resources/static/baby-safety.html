@@ -1,16 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Baby Safety Tools</title>
+    <title>Baby Safety Tools - BabySafe AI</title>
     <link rel="stylesheet" href="baby-safety-styles.css">
 </head>
+
 <body>
     <div class="container">
         <!-- Header -->
         <header class="header">
-            <h1>🛡️ Baby Safety Tools</h1>
+            <div class="brand-header">
+                <span class="brand-icon">🛡️</span>
+                <div>
+                    <h1>BabySafe AI</h1>
+                    <p class="brand-tagline">Baby Safety Tools</p>
+                </div>
+            </div>
             <p class="subtitle">AI-powered safety checks for peace of mind</p>
             <a href="index.html" class="back-link">← Back to Home</a>
         </header>
@@ -25,6 +33,9 @@
             </button>
             <button class="tab-btn" data-tab="coach">
                 👵 Safety Coach
+            </button>
+            <button class="tab-btn" data-tab="grocery">
+                🛒 Label Analyzer
             </button>
         </div>
 
@@ -44,6 +55,19 @@
                         <label for="portionAge">Baby's Age (months)</label>
                         <input type="number" id="portionAge" min="4" max="36" placeholder="e.g., 8" required>
                         <span class="hint">Age helps us provide accurate portion guidance</span>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="portionLanguage">Response Language</label>
+                        <select id="portionLanguage" class="language-select">
+                            <option value="English">English</option>
+                            <option value="Hindi">हिंदी (Hindi)</option>
+                            <option value="Spanish">Español (Spanish)</option>
+                            <option value="French">Français (French)</option>
+                            <option value="German">Deutsch (German)</option>
+                            <option value="Chinese">中文 (Chinese)</option>
+                        </select>
+                        <span class="hint">Get results in your preferred language</span>
                     </div>
 
                     <div class="input-group">
@@ -145,6 +169,19 @@
                     </div>
 
                     <div class="input-group">
+                        <label for="chokingLanguage">Response Language</label>
+                        <select id="chokingLanguage" class="language-select">
+                            <option value="English">English</option>
+                            <option value="Hindi">हिंदी (Hindi)</option>
+                            <option value="Spanish">Español (Spanish)</option>
+                            <option value="French">Français (French)</option>
+                            <option value="German">Deutsch (German)</option>
+                            <option value="Chinese">中文 (Chinese)</option>
+                        </select>
+                        <span class="hint">Get safety warnings in your preferred language</span>
+                    </div>
+
+                    <div class="input-group">
                         <label>Photo of Food on Baby's Plate</label>
                         <div id="chokingDropZone" class="drop-zone">
                             <input type="file" id="chokingImageInput" accept="image/*" hidden>
@@ -228,7 +265,7 @@
 
                 <div class="info-box">
                     <p><strong>For grandparents, babysitters, and all caregivers:</strong> Baby safety guidelines
-                    have changed over the years. Get up-to-date, gentle guidance on modern baby feeding safety.</p>
+                        have changed over the years. Get up-to-date, gentle guidance on modern baby feeding safety.</p>
                 </div>
 
                 <div class="input-section">
@@ -236,6 +273,19 @@
                         <label for="coachAge">Baby's Age (months) - Optional</label>
                         <input type="number" id="coachAge" min="0" max="48" placeholder="e.g., 11">
                         <span class="hint">Helps provide age-specific guidance</span>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="coachLanguage">Response Language</label>
+                        <select id="coachLanguage" class="language-select">
+                            <option value="English">English</option>
+                            <option value="Hindi">हिंदी (Hindi)</option>
+                            <option value="Spanish">Español (Spanish)</option>
+                            <option value="French">Français (French)</option>
+                            <option value="German">Deutsch (German)</option>
+                            <option value="Chinese">中文 (Chinese)</option>
+                        </select>
+                        <span class="hint">Get safety guidance in your preferred language</span>
                     </div>
 
                     <div class="question-methods">
@@ -251,11 +301,8 @@
                     <div id="textMethod" class="method-content active">
                         <div class="input-group">
                             <label for="safetyQuestion">Your Safety Question</label>
-                            <textarea
-                                id="safetyQuestion"
-                                rows="4"
-                                placeholder="Example: Can I give my 10-month-old honey in warm milk? Can babies eat grapes? Is it okay to add a little salt to baby's food?"
-                            ></textarea>
+                            <textarea id="safetyQuestion" rows="4"
+                                placeholder="Example: Can I give my 10-month-old honey in warm milk? Can babies eat grapes? Is it okay to add a little salt to baby's food?"></textarea>
                         </div>
 
                         <div class="example-questions">
@@ -370,8 +417,99 @@
                 </div>
             </div>
         </section>
+
+        <!-- Feature 4: Grocery Label Analyzer -->
+        <section id="groceryTab" class="tab-content">
+            <div class="feature-card">
+                <div class="feature-header">
+                    <div class="feature-icon">🛒</div>
+                    <div>
+                        <h2>Smart Grocery Label Analyzer</h2>
+                        <p>Scan nutrition facts for hidden sugars & additives</p>
+                    </div>
+                </div>
+
+                <div class="input-section">
+                    <div class="input-group">
+                        <label for="groceryLanguage">Response Language</label>
+                        <select id="groceryLanguage" class="language-select">
+                            <option value="English">English</option>
+                            <option value="Hindi">हिंदी (Hindi)</option>
+                            <option value="Spanish">Español (Spanish)</option>
+                            <option value="French">Français (French)</option>
+                            <option value="German">Deutsch (German)</option>
+                            <option value="Chinese">中文 (Chinese)</option>
+                        </select>
+                        <span class="hint">Translate analysis to your language</span>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Photo of Nutrition Label / Ingredient List</label>
+                        <div id="groceryDropZone" class="drop-zone">
+                            <input type="file" id="groceryImageInput" accept="image/*" hidden>
+                            <div class="drop-zone-content">
+                                <span class="upload-icon">📸</span>
+                                <p>Drag & drop or <span class="link">browse</span></p>
+                                <span class="hint-text">Clear photo of back label</span>
+                            </div>
+                        </div>
+                        <div id="groceryPreview" class="preview" style="display: none;">
+                            <img id="groceryPreviewImage" alt="Label preview">
+                            <button class="remove-btn" onclick="removeGroceryImage()">✕</button>
+                        </div>
+                    </div>
+
+                    <button id="analyzeGroceryBtn" class="action-btn primary" disabled>
+                        Analyze Label Safety
+                    </button>
+                </div>
+
+                <!-- Loading State -->
+                <div id="groceryLoading" class="loading-state" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Scanning label for hidden nasties...</p>
+                </div>
+
+                <!-- Results -->
+                <div id="groceryResults" class="results-section" style="display: none;">
+                    <button class="back-btn" onclick="resetGrocery()">← Scan Another Label</button>
+
+                    <div class="result-header">
+                        <div id="groceryStatusIcon" class="status-icon"></div>
+                        <h3 id="groceryStatusText"></h3>
+                    </div>
+
+                    <div class="result-card">
+                        <h4>📦 Product Verdict</h4>
+                        <p id="groceryProductName" class="product-name"></p>
+                        <p id="groceryVerdict" class="verdict-text"></p>
+                    </div>
+
+                    <div class="result-card">
+                        <h4>🧬 Nutrition Breakdown</h4>
+                        <div id="groceryConstitution" class="nutrition-grid"></div>
+                    </div>
+
+                    <div id="allergenSection" class="result-card warning" style="display: none;">
+                        <h4>🥜 Allergen Warnings</h4>
+                        <ul id="allergenList"></ul>
+                    </div>
+
+                    <div class="result-card">
+                        <h4>🕵️ Marketing vs. Reality</h4>
+                        <p id="marketingAnalysis"></p>
+                    </div>
+
+                    <div id="alternativesSectionGrocery" class="result-card" style="display: none;">
+                        <h4>🥗 Better Alternatives</h4>
+                        <ul id="groceryAlternatives"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
     </div>
 
     <script src="baby-safety-app.js"></script>
 </body>
+
 </html>

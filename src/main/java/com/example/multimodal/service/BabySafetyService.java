@@ -19,27 +19,33 @@ public class BabySafetyService {
     private final ChatClient chatClient;
     private final OpenAiAudioTranscriptionModel transcriptionModel;
     private final ObjectMapper objectMapper;
+    private final TextToSpeechSpringService textToSpeechService;
 
     public BabySafetyService(
             ChatClient.Builder chatClientBuilder,
             OpenAiAudioTranscriptionModel transcriptionModel,
-            ObjectMapper objectMapper
+            ObjectMapper objectMapper,
+            TextToSpeechSpringService textToSpeechService
     ) {
         this.chatClient = chatClientBuilder.build();
         this.transcriptionModel = transcriptionModel;
         this.objectMapper = objectMapper;
+        this.textToSpeechService = textToSpeechService;
     }
 
     /**
      * Analyze a photo of prepared baby meal to check if portion size is age-appropriate
      */
-    public PortionAnalysisResponse analyzeMealPortion(Resource mealImage, int babyAgeMonths) {
+    public PortionAnalysisResponse analyzeMealPortion(Resource mealImage, int babyAgeMonths, String language, boolean includeAudio) {
         String prompt = """
                 You are a certified pediatric nutritionist analyzing a baby's meal.
 
                 BABY'S AGE: %d months
+                RESPONSE LANGUAGE: %s
 
                 TASK: Analyze the photo of this prepared baby meal and assess if the portion size is appropriate.
+
+                CRITICAL: Provide your ENTIRE response in %s language. All text fields in the JSON must be in %s.
 
                 AGE-APPROPRIATE PORTION GUIDELINES:
                 - 6-7 months: 2-3 tablespoons per meal, 2-3 meals/day
@@ -83,7 +89,8 @@ public class BabySafetyService {
                 - If adjustments needed, explain why gently
                 - Consider baby's individual needs may vary
                 - Return ONLY valid JSON, no markdown formatting
-                """.formatted(babyAgeMonths);
+                - Remember: ALL text in the JSON response MUST be in %s language
+                """.formatted(babyAgeMonths, language, language, language, language);
 
         String jsonResponse = chatClient.prompt()
                 .user(userSpec -> {
@@ -93,19 +100,29 @@ public class BabySafetyService {
                 .call()
                 .content();
 
-        return parseJsonResponse(jsonResponse, PortionAnalysisResponse.class, "portion analysis");
+        PortionAnalysisResponse response = parseJsonResponse(jsonResponse, PortionAnalysisResponse.class, "portion analysis");
+
+        // Add audio if requested
+        if (includeAudio) {
+            return addAudioToPortionAnalysis(response);
+        }
+
+        return response;
     }
 
     /**
      * Analyze a photo of baby's food to detect choking hazards
      */
-    public ChokingHazardResponse detectChokingHazards(Resource foodImage, int babyAgeMonths) {
+    public ChokingHazardResponse detectChokingHazards(Resource foodImage, int babyAgeMonths, String language, boolean includeAudio) {
         String prompt = """
                 You are a pediatric safety expert specializing in choking hazard prevention.
 
                 BABY'S AGE: %d months
+                RESPONSE LANGUAGE: %s
 
                 TASK: Analyze the photo of this baby's food and identify any choking hazards.
+
+                CRITICAL: Provide your ENTIRE response in %s language. All text fields in the JSON must be in %s.
 
                 CHOKING HAZARD RULES BY AGE:
 
@@ -179,7 +196,8 @@ public class BabySafetyService {
                 - Use supportive, non-alarmist tone
                 - Empty array for choking_hazards if everything is safe
                 - Return ONLY valid JSON, no markdown formatting
-                """.formatted(babyAgeMonths);
+                - Remember: ALL text in the JSON response MUST be in %s language
+                """.formatted(babyAgeMonths, language, language, language, language);
 
         String jsonResponse = chatClient.prompt()
                 .user(userSpec -> {
@@ -189,13 +207,20 @@ public class BabySafetyService {
                 .call()
                 .content();
 
-        return parseJsonResponse(jsonResponse, ChokingHazardResponse.class, "choking hazard analysis");
+        ChokingHazardResponse response = parseJsonResponse(jsonResponse, ChokingHazardResponse.class, "choking hazard analysis");
+
+        // Add audio if requested
+        if (includeAudio) {
+            return addAudioToChokingHazard(response);
+        }
+
+        return response;
     }
 
     /**
      * Answer safety questions from grandparents or caregivers (text-based)
      */
-    public SafetyCoachResponse answerSafetyQuestion(String question, Integer babyAgeMonths) {
+    public SafetyCoachResponse answerSafetyQuestion(String question, Integer babyAgeMonths, String language, boolean includeAudio) {
         String ageContext = babyAgeMonths != null
             ? "Baby's age: " + babyAgeMonths + " months"
             : "Baby's age not specified";
@@ -204,11 +229,14 @@ public class BabySafetyService {
                 You are a warm, knowledgeable pediatric nutrition and safety expert helping grandparents and caregivers.
 
                 %s
+                RESPONSE LANGUAGE: %s
 
                 QUESTION FROM CAREGIVER:
                 "%s"
 
                 TASK: Provide a gentle, educational answer that helps them understand baby food safety.
+
+                CRITICAL: Provide your ENTIRE response in %s language. All text fields in the JSON must be in %s.
 
                 CRITICAL SAFETY TOPICS:
 
@@ -279,28 +307,36 @@ public class BabySafetyService {
                 - Be specific about ages when recommendations change
                 - Cite "pediatricians recommend" or "current research shows"
                 - Return ONLY valid JSON, no markdown formatting
-                """.formatted(ageContext, question);
+                - Remember: ALL text in the JSON response MUST be in %s language
+                """.formatted(ageContext, language, question, language, language, language);
 
         String jsonResponse = chatClient.prompt()
                 .user(prompt)
                 .call()
                 .content();
 
-        return parseJsonResponse(jsonResponse, SafetyCoachResponse.class, "safety coach response");
+        SafetyCoachResponse response = parseJsonResponse(jsonResponse, SafetyCoachResponse.class, "safety coach response");
+
+        // Add audio if requested
+        if (includeAudio) {
+            return addAudioToSafetyCoach(response);
+        }
+
+        return response;
     }
 
     /**
      * Answer safety questions from grandparents via voice (transcribe first, then answer)
      */
-    public SafetyCoachResponse answerSafetyQuestionVoice(Resource audioRecording, Integer babyAgeMonths) {
+    public SafetyCoachResponse answerSafetyQuestionVoice(Resource audioRecording, Integer babyAgeMonths, String language, boolean includeAudio) {
         // Step 1: Transcribe the audio question
         AudioTranscriptionResponse transcriptionResponse = transcriptionModel.call(
                 new AudioTranscriptionPrompt(audioRecording)
         );
         String question = transcriptionResponse.getResult().getOutput();
 
-        // Step 2: Answer the transcribed question
-        return answerSafetyQuestion(question, babyAgeMonths);
+        // Step 2: Answer the transcribed question in the specified language
+        return answerSafetyQuestion(question, babyAgeMonths, language, includeAudio);
     }
 
     /**
@@ -322,5 +358,153 @@ public class BabySafetyService {
                     e
             );
         }
+    }
+
+    /**
+     * Add audio to portion analysis response
+     */
+    private PortionAnalysisResponse addAudioToPortionAnalysis(PortionAnalysisResponse response) {
+        // Create a natural spoken summary
+        StringBuilder audioText = new StringBuilder();
+
+        audioText.append("Portion Analysis Results. ");
+        audioText.append(response.portionFeedback()).append(" ");
+        audioText.append(response.nutritionFeedback()).append(" ");
+
+        if (!response.suggestions().isEmpty()) {
+            audioText.append("Here are some suggestions: ");
+            for (String suggestion : response.suggestions()) {
+                audioText.append(suggestion).append(". ");
+            }
+        }
+
+        // Generate audio
+        String audioBase64 = textToSpeechService.convertTextToSpeech(audioText.toString());
+
+        // Return new response with audio
+        return new PortionAnalysisResponse(
+                response.mealDescription(),
+                response.identifiedFoods(),
+                response.estimatedPortion(),
+                response.recommendedPortion(),
+                response.portionAssessment(),
+                response.portionFeedback(),
+                response.nutritionBalance(),
+                response.nutritionFeedback(),
+                response.ageAppropriateness(),
+                response.textureCheck(),
+                response.suggestions(),
+                response.parentTips(),
+                audioBase64,
+                textToSpeechService.getAudioContentType()
+        );
+    }
+
+    /**
+     * Add audio to choking hazard response
+     */
+    private ChokingHazardResponse addAudioToChokingHazard(ChokingHazardResponse response) {
+        // Create a natural spoken summary with appropriate urgency
+        StringBuilder audioText = new StringBuilder();
+
+        // Start with safety level
+        if ("unsafe".equals(response.safetyLevel())) {
+            audioText.append("IMPORTANT: Safety Warning. ");
+        } else if ("caution".equals(response.safetyLevel())) {
+            audioText.append("Caution: Please review the following. ");
+        } else {
+            audioText.append("Good news! ");
+        }
+
+        audioText.append(response.overallAssessment()).append(" ");
+
+        // Add specific hazards if any
+        if (!response.chokingHazards().isEmpty()) {
+            audioText.append("Choking hazards detected: ");
+            for (ChokingHazardResponse.ChokingHazard hazard : response.chokingHazards()) {
+                audioText.append(hazard.foodItem()).append(". ");
+                audioText.append(hazard.howToFix()).append(". ");
+            }
+        }
+
+        // Add required actions
+        if (!response.requiredActions().isEmpty()) {
+            audioText.append("Required actions: ");
+            for (String action : response.requiredActions()) {
+                audioText.append(action).append(". ");
+            }
+        }
+
+        // Generate audio
+        String audioBase64 = textToSpeechService.convertTextToSpeech(audioText.toString());
+
+        // Return new response with audio
+        return new ChokingHazardResponse(
+                response.safetyLevel(),
+                response.overallAssessment(),
+                response.identifiedFoods(),
+                response.chokingHazards(),
+                response.safeItems(),
+                response.requiredActions(),
+                response.preparationTips(),
+                response.ageAppropriateFeedback(),
+                response.supervisionLevel(),
+                audioBase64,
+                textToSpeechService.getAudioContentType()
+        );
+    }
+
+    /**
+     * Add audio to safety coach response
+     */
+    private SafetyCoachResponse addAudioToSafetyCoach(SafetyCoachResponse response) {
+        // Create a natural spoken answer for grandparents/caregivers
+        StringBuilder audioText = new StringBuilder();
+
+        // Start with the question
+        audioText.append("You asked: ").append(response.question()).append(". ");
+
+        // Short answer
+        audioText.append(response.shortAnswer()).append(". ");
+
+        // Detailed explanation
+        audioText.append(response.detailedExplanation()).append(" ");
+
+        // Why it matters
+        audioText.append(response.whyItMatters()).append(" ");
+
+        // Key recommendations
+        if (!response.recommendations().isEmpty()) {
+            audioText.append("Here's what to do: ");
+            for (String rec : response.recommendations()) {
+                audioText.append(rec).append(". ");
+            }
+        }
+
+        // Caregiver summary
+        audioText.append(response.caregiverSummary());
+
+        // Generate audio
+        String audioBase64 = textToSpeechService.convertTextToSpeech(audioText.toString());
+
+        // Return new response with audio
+        return new SafetyCoachResponse(
+                response.question(),
+                response.questionCategory(),
+                response.shortAnswer(),
+                response.detailedExplanation(),
+                response.safetyLevel(),
+                response.ageConsiderations(),
+                response.whyItMatters(),
+                response.scientificBasis(),
+                response.recommendations(),
+                response.warningSigns(),
+                response.saferAlternatives(),
+                response.relatedTopics(),
+                response.whenToConsultDoctor(),
+                response.caregiverSummary(),
+                audioBase64,
+                textToSpeechService.getAudioContentType()
+        );
     }
 }

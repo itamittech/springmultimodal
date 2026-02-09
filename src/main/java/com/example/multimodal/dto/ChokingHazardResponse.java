@@ -36,7 +36,14 @@ public record ChokingHazardResponse(
         String ageAppropriateFeedback,
 
         @JsonProperty("supervision_level")
-        String supervisionLevel
+        String supervisionLevel,
+
+        // Audio output (optional - only populated if includeAudio=true)
+        @JsonProperty("audio_base64")
+        String audioBase64,
+
+        @JsonProperty("audio_content_type")
+        String audioContentType
 ) {
     public record FoodItem(
             String name,

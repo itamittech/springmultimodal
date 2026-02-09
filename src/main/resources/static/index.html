@@ -3,27 +3,121 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Recipe Creator</title>
+    <title>BabySafe AI - Your AI-Powered Pediatric Safety & Nutrition Platform</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div class="container">
-        <!-- Header -->
-        <header class="header">
-            <h1>🍳 AI Recipe Creator</h1>
-            <p class="subtitle">Upload a photo of your dish and describe how you made it</p>
-            <div style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem; align-items: center;">
-                <a href="baby-food.html" style="color: white; text-decoration: none; opacity: 0.9;">
-                    👶 Looking for Baby Food Recipes? Click here →
-                </a>
-                <a href="baby-safety.html" style="color: white; text-decoration: none; opacity: 0.9;">
-                    🛡️ Baby Safety Tools (Portion Analyzer, Choking Check, Safety Coach) →
-                </a>
+        <!-- Main Hero Header -->
+        <header class="hero-header">
+            <div class="brand-logo">
+                <span class="logo-icon">🛡️</span>
+                <h1>BabySafe AI</h1>
             </div>
+            <p class="hero-subtitle">Your AI-Powered Pediatric Safety & Nutrition Platform</p>
+            <p class="hero-description">
+                The only AI platform that combines meal safety, portion guidance, and expert nutrition advice for babies and toddlers.
+            </p>
         </header>
 
-        <!-- Upload Section -->
-        <section id="uploadSection" class="upload-section">
+        <!-- Why BabySafe AI Matters -->
+        <section class="why-section">
+            <h2>💡 Why BabySafe AI Matters</h2>
+            <p><strong>85% of parents</strong> worry they're feeding their baby the wrong amount or unsafe foods.
+            Outdated advice conflicts with modern pediatric guidelines. Googling leads to contradictory information and anxiety.</p>
+            <p class="highlight-text"><strong>BabySafe AI solves this by being your 24/7 AI pediatric nutrition expert.</strong></p>
+        </section>
+
+        <!-- Core Features -->
+        <section class="features-grid">
+            <h2 class="section-title">🌟 Core Features</h2>
+
+            <a href="baby-safety.html" class="feature-card-link">
+                <div class="feature-card safety">
+                    <div class="feature-icon">🛡️</div>
+                    <h3>Baby Safety Tools</h3>
+                    <p class="feature-description">
+                        AI-powered safety checks: Portion Analyzer, Choking Hazard Detector, and Safety Coach for caregivers
+                    </p>
+                    <ul class="feature-list">
+                        <li>📏 Check meal portion sizes</li>
+                        <li>⚠️ Detect choking hazards</li>
+                        <li>👵 Get gentle safety guidance</li>
+                    </ul>
+                    <div class="cta-btn">Open Safety Tools →</div>
+                </div>
+            </a>
+
+            <a href="baby-food.html" class="feature-card-link">
+                <div class="feature-card recipes">
+                    <div class="feature-icon">👶</div>
+                    <h3>Baby Food Recipe Generator</h3>
+                    <p class="feature-description">
+                        Upload photos of your ingredients and get safe, nutritionist-approved recipes
+                    </p>
+                    <ul class="feature-list">
+                        <li>🥕 Upload pantry ingredients</li>
+                        <li>🎤 Voice or text instructions</li>
+                        <li>✨ Get personalized recipes</li>
+                    </ul>
+                    <div class="cta-btn">Create Baby Food Recipe →</div>
+                </div>
+            </a>
+
+            <div class="feature-card general">
+                <div class="feature-icon">🍳</div>
+                <h3>General Recipe Creator</h3>
+                <p class="feature-description">
+                    Create professional recipes from photos of any dish you've cooked
+                </p>
+                <ul class="feature-list">
+                    <li>📸 Upload dish photos</li>
+                    <li>🎤 Describe how you made it</li>
+                    <li>📝 Get formatted recipe</li>
+                </ul>
+                <button class="cta-btn" onclick="scrollToRecipeCreator()">Use Recipe Creator ↓</button>
+            </div>
+        </section>
+
+        <!-- Value Propositions -->
+        <section class="value-section">
+            <h2>✅ What You Get</h2>
+            <div class="value-grid">
+                <div class="value-item">
+                    <span>✅</span>
+                    <p><strong>Prevent choking accidents</strong> before they happen</p>
+                </div>
+                <div class="value-item">
+                    <span>✅</span>
+                    <p><strong>Stop over/underfeeding</strong> with age-specific checks</p>
+                </div>
+                <div class="value-item">
+                    <span>✅</span>
+                    <p><strong>Educate caregivers</strong> with shareable guidance</p>
+                </div>
+                <div class="value-item">
+                    <span>✅</span>
+                    <p><strong>Save time</strong> - no more contradictory Google results</p>
+                </div>
+                <div class="value-item">
+                    <span>✅</span>
+                    <p><strong>Evidence-based</strong> - backed by pediatric science</p>
+                </div>
+                <div class="value-item">
+                    <span>✅</span>
+                    <p><strong>Works instantly</strong> - upload photos, get analysis</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recipe Creator Section (kept from original) -->
+        <section id="recipeCreatorSection" class="recipe-creator-section">
+            <h2 class="section-title">🍳 General Recipe Creator</h2>
+            <p class="section-subtitle">Upload a photo of your dish and describe how you made it</p>
+        </section>
+
+        <!-- Upload Section (Recipe Creator) -->
+        <section id="uploadSection" class="upload-section recipe-upload-section">
             <div class="upload-grid">
                 <!-- Image Upload -->
                 <div class="upload-card">
@@ -138,6 +232,22 @@
                     <button class="action-btn" onclick="downloadRecipe()">⬇️ Download</button>
                     <button class="action-btn" onclick="shareRecipe()">🔗 Share</button>
                 </div>
+            </div>
+        </section>
+
+        <!-- Medical Disclaimer -->
+        <section class="disclaimer-section">
+            <div class="disclaimer-card">
+                <h3>⚠️ Medical Disclaimer</h3>
+                <p>
+                    BabySafe AI provides educational information based on general pediatric nutrition guidelines.
+                    It is <strong>not a substitute for professional medical advice</strong>. Always consult your
+                    pediatrician before introducing new foods, especially allergens, or if you have specific
+                    concerns about your baby's nutrition or development.
+                </p>
+                <p class="disclaimer-footer">
+                    <strong>Built with ❤️ for safer, smarter baby feeding</strong>
+                </p>
             </div>
         </section>
     </div>

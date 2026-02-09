@@ -412,3 +412,11 @@ function resetForm() {
     // Scroll to top
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+// ========== NAVIGATION ==========
+function scrollToRecipeCreator() {
+    const section = document.getElementById('recipeCreatorSection');
+    if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}

@@ -7,6 +7,7 @@ let coachAudioFile = null;
 let coachMediaRecorder = null;
 let coachRecordingTimer = null;
 let coachRecordedChunks = [];
+let groceryImageFile = null;
 
 // =====================================================
 // TAB SWITCHING
@@ -94,6 +95,8 @@ async function analyzePortion() {
     const formData = new FormData();
     formData.append('meal', portionImageFile);
     formData.append('age', portionAge.value);
+    formData.append('language', document.getElementById('portionLanguage').value);
+    formData.append('includeAudio', 'true'); // Enable audio response
 
     document.getElementById('portionLoading').style.display = 'block';
     document.querySelector('#portionTab .input-section').style.display = 'none';
@@ -152,7 +155,11 @@ function displayPortionResults(data) {
     const tipsList = data.parent_tips.map(t => `<li>${t}</li>`).join('');
     document.getElementById('portionTips').innerHTML = tipsList;
 
-    document.getElementById('portionResults').style.display = 'block';
+    const resultsContainer = document.getElementById('portionResults');
+    resultsContainer.style.display = 'block';
+
+    // Play audio response if available
+    playResponseAudio(data, resultsContainer);
 }
 
 function resetPortion() {
@@ -229,6 +236,8 @@ async function checkChokingHazards() {
     const formData = new FormData();
     formData.append('food', chokingImageFile);
     formData.append('age', chokingAge.value);
+    formData.append('language', document.getElementById('chokingLanguage').value);
+    formData.append('includeAudio', 'true'); // Enable audio response
 
     document.getElementById('chokingLoading').style.display = 'block';
     document.querySelector('#chokingTab .input-section').style.display = 'none';
@@ -326,7 +335,11 @@ function displayChokingResults(data) {
         document.getElementById('chokingFoodsList').innerHTML = foodsHtml;
     }
 
-    document.getElementById('chokingResults').style.display = 'block';
+    const resultsContainer = document.getElementById('chokingResults');
+    resultsContainer.style.display = 'block';
+
+    // Play audio response if available
+    playResponseAudio(data, resultsContainer);
 }
 
 function resetChoking() {
@@ -375,10 +388,13 @@ function fillQuestion(question) {
 async function askSafetyQuestion() {
     const question = safetyQuestion.value.trim();
     const age = coachAge.value || null;
+    const language = document.getElementById('coachLanguage').value;
 
     const formData = new FormData();
     formData.append('question', question);
     if (age) formData.append('age', age);
+    formData.append('language', language);
+    formData.append('includeAudio', 'true'); // Enable audio response
 
     document.getElementById('coachLoading').style.display = 'block';
     document.querySelector('#coachTab .input-section').style.display = 'none';
@@ -489,10 +505,13 @@ function removeCoachAudio() {
 
 async function askSafetyQuestionVoice() {
     const age = coachAge.value || null;
+    const language = document.getElementById('coachLanguage').value;
 
     const formData = new FormData();
     formData.append('audio', coachAudioFile);
     if (age) formData.append('age', age);
+    formData.append('language', language);
+    formData.append('includeAudio', 'true'); // Enable audio response
 
     document.getElementById('coachLoading').style.display = 'block';
     document.querySelector('#coachTab .input-section').style.display = 'none';
@@ -565,7 +584,11 @@ function displayCoachResults(data) {
     // Doctor consultation
     document.getElementById('consultDoctor').textContent = data.when_to_consult_doctor;
 
-    document.getElementById('coachResults').style.display = 'block';
+    const resultsContainer = document.getElementById('coachResults');
+    resultsContainer.style.display = 'block';
+
+    // Play audio response if available
+    playResponseAudio(data, resultsContainer);
 }
 
 function resetCoach() {
@@ -585,4 +608,185 @@ function copyCaregiverSummary() {
     }).catch(err => {
         console.error('Failed to copy:', err);
     });
+}
+
+// =====================================================
+// FEATURE 4: GROCERY LABEL ANALYZER
+// =====================================================
+
+const groceryDropZone = document.getElementById('groceryDropZone');
+const groceryImageInput = document.getElementById('groceryImageInput');
+const groceryPreview = document.getElementById('groceryPreview');
+const groceryPreviewImage = document.getElementById('groceryPreviewImage');
+const analyzeGroceryBtn = document.getElementById('analyzeGroceryBtn');
+
+groceryDropZone.addEventListener('click', () => groceryImageInput.click());
+groceryDropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    groceryDropZone.classList.add('drag-over');
+});
+groceryDropZone.addEventListener('dragleave', () => {
+    groceryDropZone.classList.remove('drag-over');
+});
+groceryDropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    groceryDropZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) {
+        handleGroceryImage(file);
+    }
+});
+
+groceryImageInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) handleGroceryImage(file);
+});
+
+function handleGroceryImage(file) {
+    groceryImageFile = file;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        groceryPreviewImage.src = e.target.result;
+        groceryDropZone.style.display = 'none';
+        groceryPreview.style.display = 'block';
+        analyzeGroceryBtn.disabled = false;
+    };
+    reader.readAsDataURL(file);
+}
+
+function removeGroceryImage() {
+    groceryImageFile = null;
+    groceryImageInput.value = '';
+    groceryDropZone.style.display = 'flex';
+    groceryPreview.style.display = 'none';
+    analyzeGroceryBtn.disabled = true;
+}
+
+analyzeGroceryBtn.addEventListener('click', analyzeGrocery);
+
+async function analyzeGrocery() {
+    const language = document.getElementById('groceryLanguage').value;
+
+    const formData = new FormData();
+    formData.append('image', groceryImageFile);
+    formData.append('language', language);
+
+    document.getElementById('groceryLoading').style.display = 'block';
+    document.querySelector('#groceryTab .input-section').style.display = 'none';
+
+    try {
+        const response = await fetch('/api/baby-safety/grocery-analysis', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (!response.ok) throw new Error('Analysis failed');
+
+        const data = await response.json();
+        displayGroceryResults(data);
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to analyze grocery label. Please try again.');
+        resetGrocery();
+    } finally {
+        document.getElementById('groceryLoading').style.display = 'none';
+    }
+}
+
+function displayGroceryResults(data) {
+    // Status
+    const statusIcons = { safe: '✅', caution: '⚠️', avoid: '🚫' };
+    const statusTexts = {
+        safe: 'Safe Choice',
+        caution: 'Consume with Caution',
+        avoid: 'Not Recommended'
+    };
+
+    document.getElementById('groceryStatusIcon').textContent = statusIcons[data.safetyLevel] || '📦';
+    document.getElementById('groceryStatusText').textContent = statusTexts[data.safetyLevel] || 'Analysis Result';
+
+    // Product Info
+    document.getElementById('groceryProductName').textContent = data.productName;
+    document.getElementById('groceryVerdict').textContent = data.overallVerdict;
+
+    // Nutrition Breakdown
+    const nutritionHtml = Object.entries(data.nutritionBreakdown).map(([key, value]) => `
+        <div class="nutrition-item">
+            <span class="nutri-label">${key}</span>
+            <span class="nutri-value">${value}</span>
+        </div>
+    `).join('');
+    document.getElementById('groceryConstitution').innerHTML = nutritionHtml;
+
+    // Allergens
+    if (data.allergenWarnings && data.allergenWarnings.length > 0) {
+        document.getElementById('allergenList').innerHTML = data.allergenWarnings.map(a => `<li>${a}</li>`).join('');
+        document.getElementById('allergenSection').style.display = 'block';
+    } else {
+        document.getElementById('allergenSection').style.display = 'none';
+    }
+
+    // Marketing vs Reality
+    document.getElementById('marketingAnalysis').textContent = data.marketingAnalysis;
+
+    // Alternatives
+    if (data.betterAlternatives && data.betterAlternatives.length > 0) {
+        document.getElementById('groceryAlternatives').innerHTML = data.betterAlternatives.map(alt => `<li>${alt}</li>`).join('');
+        document.getElementById('alternativesSectionGrocery').style.display = 'block';
+    } else {
+        document.getElementById('alternativesSectionGrocery').style.display = 'none';
+    }
+
+    document.getElementById('groceryResults').style.display = 'block';
+}
+
+function resetGrocery() {
+    removeGroceryImage();
+    document.querySelector('#groceryTab .input-section').style.display = 'block';
+    document.getElementById('groceryResults').style.display = 'none';
+    document.getElementById('groceryLoading').style.display = 'none';
+}
+
+// =====================================================
+// AUDIO PLAYBACK HELPER
+// =====================================================
+
+/**
+ * Play audio from base64 data if present in response
+ * @param {Object} data - Response data that may contain audio_base64
+ * @param {HTMLElement} container - Container to append audio player
+ * @returns {HTMLAudioElement|null} Audio element if audio was played
+ */
+function playResponseAudio(data, container) {
+    if (!data.audio_base64) {
+        return null;
+    }
+
+    try {
+        // Create audio element
+        const audioData = `data:${data.audio_content_type || 'audio/mpeg'};base64,${data.audio_base64}`;
+        const audio = new Audio(audioData);
+
+        // Create audio player UI
+        const audioPlayer = document.createElement('div');
+        audioPlayer.className = 'audio-response-player';
+        audioPlayer.innerHTML = `
+            <div class="audio-player-header">
+                <span class="audio-icon">🔊</span>
+                <span class="audio-label">Listen to the response</span>
+            </div>
+            <audio controls autoplay>
+                <source src="${audioData}" type="${data.audio_content_type || 'audio/mpeg'}">
+                Your browser does not support audio playback.
+            </audio>
+        `;
+
+        // Insert at the beginning of container
+        container.insertBefore(audioPlayer, container.firstChild);
+
+        return audio;
+    } catch (error) {
+        console.error('Failed to play audio:', error);
+        return null;
+    }
 }

@@ -50,5 +50,12 @@ public record SafetyCoachResponse(
 
         // Shareable summary for caregivers
         @JsonProperty("caregiver_summary")
-        String caregiverSummary
+        String caregiverSummary,
+
+        // Audio output (optional - only populated if includeAudio=true)
+        @JsonProperty("audio_base64")
+        String audioBase64,
+
+        @JsonProperty("audio_content_type")
+        String audioContentType
 ) {}

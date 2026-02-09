@@ -43,5 +43,12 @@ public record PortionAnalysisResponse(
         List<String> suggestions,
 
         @JsonProperty("parent_tips")
-        List<String> parentTips
+        List<String> parentTips,
+
+        // Audio output (optional - only populated if includeAudio=true)
+        @JsonProperty("audio_base64")
+        String audioBase64,
+
+        @JsonProperty("audio_content_type")
+        String audioContentType
 ) {}
